@@ -1453,14 +1453,19 @@
                radius ~35 (the ring, just outside the disc's radius 32) and
                the baseline lands at 35 + the glyphs' full height. The arc
                keeps the old endpoints' angles, scaled out to the new radius
-               (unit vector from centre (50,55): ±0.8486, +0.5297). */
-            var botD = "";
+               (unit vector from centre (50,55): ±0.8486, +0.5297). Because
+               the arc curves away under the glyphs, neighbouring letters
+               lean toward each other at the top and can touch, so the
+               bottom word also gets generous letter spacing (about a third
+               of its font size) to pull the characters apart along the arc. */
+            var botD = "", botLS = 0;
             if (botKw) {
               var bR = 35 + Math.round(0.88 * arcFont(botKw));
               var bsx = (50 - 0.8486 * bR).toFixed(1);
               var bex = (50 + 0.8486 * bR).toFixed(1);
               var bey = (55 + 0.5297 * bR).toFixed(1);
               botD = "M " + bsx + "," + bey + " A " + bR + "," + bR + " 0 0 0 " + bex + "," + bey;
+              botLS = Math.max(4, Math.round(arcFont(botKw) * 0.34));
             }
             var dstyle = day.color
               ? ' style="background:' + esc(day.color) + ";color:" + textOn(day.color) + ";animation-delay:" + Math.min(d * 12, 320) + 'ms"'
@@ -1472,7 +1477,7 @@
               + '<path id="arcB' + uid + '" d="' + botD + '" fill="none"/>'
               + "</defs>"
               + (topKw ? '<text class="arckw' + (DICT_BY_ZH[topKw] ? " dict" : "") + '" font-size="' + arcFont(topKw) + '"><textPath href="#arcT' + uid + '" startOffset="50%" text-anchor="middle">' + esc(kwDisplay(topKw)) + "</textPath></text>" : "")
-              + (botKw ? '<text class="arckw' + (DICT_BY_ZH[botKw] ? " dict" : "") + '" font-size="' + arcFont(botKw) + '"><textPath href="#arcB' + uid + '" startOffset="50%" text-anchor="middle">' + esc(kwDisplay(botKw)) + "</textPath></text>" : "")
+              + (botKw ? '<text class="arckw' + (DICT_BY_ZH[botKw] ? " dict" : "") + '" font-size="' + arcFont(botKw) + '" letter-spacing="' + botLS + '"><textPath href="#arcB' + uid + '" startOffset="50%" text-anchor="middle">' + esc(kwDisplay(botKw)) + "</textPath></text>" : "")
               + "</svg>"
               + '<span class="disc' + (day.color ? " filled" : "") + '"' + dstyle + ">" + d + "</span>"
               + "</span>";
