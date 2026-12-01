@@ -1,0 +1,2274 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>梦境记录</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fafafa;
+        --surface: #ffffff;
+        --surface-2: #f2f2f2;
+        --ink: #1a1a1a;
+        --ink-2: #555555;
+        --ink-3: #8a8a8a;
+        --line: #e2e2e2;
+        --line-strong: #c9c9c9;
+        --accent: #9a6a1c;
+        --accent-bg: #f7ecd4;
+        --accent-ink: #7c5510;
+        --sel: #1a1a1a;
+        --sel-ink: #ffffff;
+        --danger: #b3352c;
+        --shadow: 0 12px 40px rgba(0,0,0,.18);
+        --arc-halo: #ffffff;
+        --font-clean: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", Arial, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #111111;
+          --surface: #1b1b1b;
+          --surface-2: #242424;
+          --ink: #ececec;
+          --ink-2: #b5b5b5;
+          --ink-3: #7d7d7d;
+          --line: #2e2e2e;
+          --line-strong: #454545;
+          --accent: #d9a94f;
+          --accent-bg: #3a2f16;
+          --accent-ink: #eec987;
+          --sel: #ececec;
+          --sel-ink: #111111;
+          --danger: #e07a70;
+          --shadow: 0 12px 40px rgba(0,0,0,.6);
+          --arc-halo: #111111;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-clean);
+        font-size: 16px;
+        line-height: 1.55;
+      }
+      button, input, textarea, select { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      button, [role="button"], select, input:not([type="checkbox"],[type="radio"]) { min-height: 2.25rem; }
+
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px 64px; }
+
+      /* ---------- top bar ---------- */
+      .topbar {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        padding: 18px 0 12px;
+      }
+      .topbar h1 {
+        font-family: var(--font-clean);
+        font-size: 24px; font-weight: 600; margin: 0; letter-spacing: .04em;
+      }
+      .topbar .spacer { flex: 1; }
+      .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 999px; overflow: hidden; }
+      .seg button {
+        border: 0; background: transparent; padding: 6px 14px; min-height: 36px;
+        font-size: 14px; color: var(--ink-2);
+      }
+      .seg button.on { background: var(--sel); color: var(--sel-ink); }
+      .toolbtn {
+        border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+        border-radius: 999px; padding: 6px 14px; font-size: 14px; min-height: 36px;
+      }
+      .toolbtn:active { background: var(--surface-2); }
+
+      /* ---------- home-screen hint ---------- */
+      .hint {
+        display: none; align-items: flex-start; gap: 10px;
+        border: 1px solid var(--line); background: var(--surface);
+        border-radius: 10px; padding: 12px 14px; margin: 4px 0 14px;
+        font-size: 14px; color: var(--ink-2);
+      }
+      .hint.show { display: flex; }
+      .hint p { margin: 0; flex: 1; }
+      .hint button { border: 0; background: transparent; color: var(--ink-3); font-size: 18px; padding: 2px 6px; min-height: 32px; line-height: 1; }
+
+      /* ---------- tabs ---------- */
+      .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+      .tabs button {
+        border: 0; background: transparent; padding: 10px 14px; min-height: 44px;
+        font-size: 16px; color: var(--ink-3); border-bottom: 2px solid transparent; margin-bottom: -1px;
+      }
+      .tabs button.on { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
+
+      /* ---------- calendar ---------- */
+      .cal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+      .cal-head .ym {
+        font-family: var(--font-clean);
+        font-size: 20px; font-weight: 600; flex: 1; text-align: center;
+      }
+      .navbtn {
+        border: 1px solid var(--line-strong); background: var(--surface); border-radius: 8px;
+        width: 40px; height: 40px; font-size: 18px; line-height: 1; color: var(--ink);
+      }
+      .todaybtn { width: auto; padding: 0 14px; font-size: 14px; }
+      .dow { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-family: var(--font-clean); font-variant-numeric: tabular-nums; font-size: 12px; color: var(--ink-3); padding: 4px 0 6px; }
+      .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+      .cell {
+        position: relative; border: 1px solid var(--line); border-radius: 10px;
+        background: var(--surface); aspect-ratio: 4 / 3; min-height: 68px; padding: 5px 3px;
+        overflow: hidden; width: 100%;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      }
+      @media (max-width: 560px) {
+        /* phone: keep cells close to square instead of tall slivers —
+           smaller disc and keyword lines so the content still fits */
+        .cell { min-height: 52px; padding: 3px 2px; }
+        .discwrap .disc { font-size: 14px; }
+        .nodream-tag { font-size: 9.5px; padding: 1px 6px; }
+      }
+      .cell.empty { background: transparent; border-color: transparent; min-height: 0; }
+      /* dream day: no square frame — only the coloured circle shows */
+      .cell.dream { background: transparent; border-color: transparent; }
+      .cell.dream.sel { outline: none; }
+      .cell.dream.sel .disc { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4.5px var(--ink); }
+      .cell.dream.today .disc { box-shadow: 0 0 0 1.5px var(--bg), 0 0 0 3px var(--ink-3); }
+      .cell.dream.today.sel .disc { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4.5px var(--ink); }
+      /* plain day: number sits in the centre of the square, like the circle days */
+      .cell.plain { align-items: center; justify-content: center; text-align: center; padding: 5px 4px; gap: 3px; }
+      .cell .dnum { font-family: var(--font-clean); font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 600; color: var(--ink-2); display: block; line-height: 1.2; text-align: center; }
+      .cell.today .dnum { color: var(--ink); }
+      .cell.today { border-color: var(--ink-3); }
+      .cell.dream.today { border-color: transparent; }
+      .cell.sel { outline: 2px solid var(--ink); outline-offset: -2px; }
+      /* dream day: keywords curve around the disc on shallow arcs (SVG textPath),
+         top word over the top of the circle, bottom word under it */
+      .discwrap { position: relative; display: block; width: min(100%, 76px); }
+      /* the arc keywords are the TOP layer: they paint above the disc and
+         above the disc's selection / today rings, never underneath them.
+         The arcs run at radius 37 around the disc centre (50,55) while the
+         disc itself spans radius 32, so the glyphs sit threaded right on
+         the disc's rim and its selection ring, overlapping both. */
+      .arcsvg { display: block; width: 100%; height: auto; overflow: visible; position: relative; z-index: 3; }
+      /* white halo around each glyph (dark halo in dark mode, where the
+         selection ring is light): the stroke is painted behind the fill,
+         so the letters stay crisp where they cross the black ring */
+      .arckw {
+        font-family: var(--font-clean);
+        fill: var(--ink-2);
+        stroke: var(--arc-halo); stroke-width: 7px; stroke-linejoin: round;
+        paint-order: stroke fill;
+      }
+      .arckw.dict { fill: var(--accent-ink); font-weight: 600; }
+      .discwrap .disc {
+        position: absolute; left: 18%; top: 21.7%; width: 64%; height: auto; aspect-ratio: 1; z-index: 1;
+      }
+      @media (max-width: 900px) {
+        .discwrap { width: min(100%, 56px); }
+        .discwrap .disc { font-size: 15px; }
+      }
+      .disc {
+        width: clamp(28px, 9vw, 42px); height: clamp(28px, 9vw, 42px); border-radius: 50%;
+        display: flex; align-items: center; justify-content: center; flex: none;
+        font-family: var(--font-clean); font-variant-numeric: tabular-nums;
+        font-size: clamp(13px, 4vw, 16px); font-weight: 700; line-height: 1;
+        background: var(--surface-2); color: var(--ink); border: 1px solid var(--line-strong);
+        animation: disc-pop .45s cubic-bezier(.2, 1.5, .35, 1) both;
+      }
+      .disc.filled { border-color: transparent; }
+      @keyframes disc-pop {
+        0% { transform: scale(.4); opacity: 0; }
+        60% { transform: scale(1.12); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+      @media (prefers-reduced-motion: reduce) { .disc { animation: none; } }
+      .nodream-tag {
+        align-self: center; margin: 0;
+        border: 1px dashed var(--line-strong); color: var(--ink-3); border-radius: 999px;
+        font-size: 10.5px; padding: 2px 8px; max-width: 100%;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .cal-note { font-size: 12.5px; color: var(--ink-3); margin: 10px 2px 0; }
+
+      /* ---------- editor ---------- */
+      .editor { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 20px; }
+      .editor h2 {
+        font-family: var(--font-clean);
+        font-size: 21px; margin: 0 0 2px; font-weight: 600;
+      }
+      .saved-note { font-size: 12.5px; color: var(--ink-3); min-height: 18px; }
+      .field-label { font-size: 13px; color: var(--ink-2); margin: 18px 0 8px; font-weight: 600; letter-spacing: .02em; }
+
+      .color-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .swatch {
+        display: inline-flex; align-items: center; gap: 7px;
+        border: 1px solid var(--line-strong); background: var(--surface);
+        border-radius: 999px; padding: 6px 12px 6px 8px; min-height: 38px; font-size: 14px;
+      }
+      .swatch .dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); flex: none; }
+      .swatch.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); font-weight: 600; }
+      .swatch.none .dot { background: transparent; border: 1px dashed var(--line-strong); }
+      .linkbtn { border: 0; background: transparent; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; padding: 6px 4px; min-height: 36px; font-size: 14px; }
+
+      .scene {
+        border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+        padding: 14px; margin-bottom: 12px;
+      }
+      .scene.active { border-color: var(--line-strong); }
+      .scene-head { display: flex; align-items: center; margin-bottom: 8px; }
+      .scene-head .sname { font-weight: 600; font-size: 15px; flex: 1; }
+      .scene-head .del {
+        border: 0; background: transparent; color: var(--ink-3); font-size: 13px; padding: 6px 8px; min-height: 36px;
+      }
+      .scene textarea {
+        width: 100%; min-height: 92px; resize: vertical;
+        border: 1px solid var(--line); border-radius: 8px; background: var(--bg);
+        padding: 10px 12px; font-size: 16px; line-height: 1.6;
+      }
+      .scene textarea:focus { outline: 2px solid var(--ink-3); outline-offset: 0; border-color: transparent; }
+      .voice-tip { font-size: 12px; color: var(--ink-3); margin: 6px 0 0; }
+
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+      .chip {
+        display: inline-flex; align-items: center; gap: 2px;
+        background: var(--surface-2); border: 1px solid var(--line); color: var(--ink);
+        border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 14px; min-height: 36px;
+      }
+      .chip.dict { background: var(--accent-bg); border-color: transparent; color: var(--accent-ink); font-weight: 600; }
+      .chip .x {
+        border: 0; background: transparent; color: inherit; opacity: .55;
+        width: 26px; height: 26px; min-height: 26px; border-radius: 50%; font-size: 14px; line-height: 1; padding: 0;
+      }
+      .chip .lbl { border: 0; background: transparent; color: inherit; font: inherit; padding: 2px 0; cursor: pointer; min-height: 0; }
+      .chip.oncal { box-shadow: 0 0 0 1.5px var(--ink-3); }
+      .chip .caldot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .75; flex: none; margin-left: 3px; }
+      button.chip { font: inherit; text-align: left; }
+      .kw-hint { font-size: 12.5px; color: var(--ink-3); margin: 6px 0 0; line-height: 1.55; }
+      .kw-guide {
+        margin: 8px 0 2px; border: 1px solid var(--line); background: var(--surface-2);
+        border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 9px;
+      }
+      .kw-guide-row { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+      .kw-guide-row + .kw-guide-row { border-top: 1px dashed var(--line); padding-top: 9px; }
+      .kw-guide-ic {
+        flex: none; width: 30px; height: 30px; border-radius: 8px;
+        background: var(--surface); border: 1px solid var(--line-strong);
+        display: flex; align-items: center; justify-content: center; color: var(--ink);
+      }
+      .kw-guide-ic svg { width: 17px; height: 17px; display: block; }
+      .kw-guide-ic.gold { background: var(--accent-bg); border-color: transparent; color: var(--accent-ink); }
+      .kw-guide-txt { flex: 1; min-width: 0; padding-top: 4px; }
+      .kw-guide-txt strong { color: var(--ink); font-weight: 700; }
+      .kw-guide-txt .goldword {
+        color: var(--accent-ink); background: var(--accent-bg); font-weight: 700;
+        border-radius: 999px; padding: 1px 7px; white-space: nowrap;
+      }
+      .kw-guide-txt .caldot-eg {
+        display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+        background: var(--ink); vertical-align: 1px; margin: 0 1px;
+      }
+      .kw-label-row { display: flex; align-items: center; gap: 8px; }
+      .kw-help {
+        width: 22px; height: 22px; min-height: 22px; flex: none; padding: 0;
+        border-radius: 50%; border: 1px solid var(--line-strong);
+        background: var(--surface); color: var(--ink-2);
+        font-size: 13px; font-weight: 700; line-height: 1;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .kw-help:active { background: var(--surface-2); }
+      .kw-guide-hide {
+        display: flex; align-items: center; gap: 8px;
+        border-top: 1px dashed var(--line); padding-top: 9px;
+        font-size: 13px; color: var(--ink-2); cursor: pointer;
+      }
+      .kw-guide-hide input { width: 17px; height: 17px; margin: 0; accent-color: var(--ink); flex: none; }
+      .color-note { font-size: 12.5px; color: var(--ink-3); margin: -2px 0 8px; line-height: 1.55; }
+      .kw-panel {
+        border: 1px solid var(--line-strong); background: var(--surface-2);
+        border-radius: 10px; padding: 12px 14px; margin-top: 10px;
+      }
+      .kw-panel .kp-name { font-weight: 700; color: var(--accent-ink); font-size: 15px; }
+      .kw-panel .kp-name.plain { color: var(--ink); }
+      .kw-panel p { margin: 6px 0; font-size: 14px; line-height: 1.65; color: var(--ink-2); }
+      .kw-panel .kp-src { font-size: 12.5px; color: var(--ink-3); }
+      .kw-panel .kp-actions { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+      .kw-panel .kp-state { font-size: 12.5px; color: var(--ink-3); }
+      .btn.small { min-height: 34px; padding: 5px 12px; font-size: 13px; }
+      .inline-input {
+        flex: 1; min-width: 140px; border: 1px solid var(--line); border-radius: 8px;
+        padding: 8px 12px; background: var(--bg); min-height: 40px;
+      }
+      .cdot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); flex: none; display: inline-block; }
+
+      .kw-add { display: flex; gap: 8px; margin-top: 10px; }
+      .kw-add input {
+        flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px;
+        background: var(--bg); padding: 8px 12px; min-height: 40px;
+      }
+      .kw-add button, .btn {
+        border: 1px solid var(--line-strong); background: var(--surface); border-radius: 8px;
+        padding: 8px 16px; min-height: 40px; font-size: 14px; white-space: nowrap;
+      }
+      .btn.primary { background: var(--sel); color: var(--sel-ink); border-color: var(--sel); font-weight: 600; }
+      .btn.danger { color: var(--danger); border-color: var(--line-strong); }
+      .editor-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+      .reuse-row { margin-top: 6px; }
+      .reuse-row .chips { margin-top: 6px; }
+      .reuse-row .chip { cursor: pointer; padding-right: 12px; }
+
+      /* ---------- recurring ---------- */
+      .section-title {
+        font-family: var(--font-clean);
+        font-size: 19px; font-weight: 600; margin: 30px 0 4px;
+      }
+      .section-sub { font-size: 13px; color: var(--ink-3); margin: 0 0 10px; }
+      .empty-note { font-size: 14px; color: var(--ink-3); }
+
+      /* ---------- dictionary ---------- */
+      .dict-search {
+        width: 100%; border: 1px solid var(--line-strong); border-radius: 999px;
+        background: var(--surface); padding: 10px 18px; min-height: 44px; margin-bottom: 14px;
+      }
+      .dict-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+      .dict-card {
+        border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+        padding: 14px 16px; text-align: left; width: 100%;
+      }
+      .dict-card .nm { color: var(--accent-ink); font-weight: 700; font-size: 16.5px; margin-bottom: 4px; }
+      .dict-card .nm .en { color: var(--ink-3); font-weight: 400; font-size: 13px; margin-left: 6px; }
+      .dict-card .tx { font-size: 13.5px; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+      /* ---------- modal ---------- */
+      .overlay {
+        position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 50;
+        display: none; align-items: flex-end; justify-content: center;
+      }
+      .overlay.open { display: flex; }
+      .sheet {
+        background: var(--surface); color: var(--ink); width: 100%; max-width: 620px;
+        max-height: 86vh; overflow-y: auto; border-radius: 16px 16px 0 0;
+        padding: 22px 22px calc(22px + env(safe-area-inset-bottom)); box-shadow: var(--shadow);
+      }
+      @media (min-width: 640px) {
+        .overlay { align-items: center; padding: 20px; }
+        .sheet { border-radius: 16px; }
+      }
+      .sheet h3 {
+        font-family: var(--font-clean);
+        font-size: 22px; margin: 0 0 2px; font-weight: 600;
+      }
+      .sheet .sub { color: var(--ink-3); font-size: 14px; margin: 0 0 14px; }
+      .sheet .body-text { font-size: 15.5px; line-height: 1.75; margin: 0 0 16px; }
+      .sheet .src-label { font-size: 12.5px; color: var(--ink-3); font-weight: 600; letter-spacing: .05em; margin: 0 0 6px; }
+      .sheet .src { font-size: 14px; color: var(--ink-2); margin: 0 0 4px; }
+      .sheet .count-note { font-size: 13px; color: var(--ink-3); margin-top: 14px; }
+      .sheet .close-row { display: flex; justify-content: flex-end; margin-top: 18px; }
+      .color-edit-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+      .color-edit-row input[type="color"] { width: 46px; height: 40px; padding: 2px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); flex: none; }
+      .color-edit-row input[type="text"] { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--bg); }
+      .color-edit-row .del { border: 0; background: transparent; color: var(--danger); padding: 8px; min-height: 38px; font-size: 14px; flex: none; }
+      .modal-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+
+      /* ---------- big record button ---------- */
+      .bigbtn {
+        width: 100%; border: 0; border-radius: 14px; background: var(--sel); color: var(--sel-ink);
+        padding: 16px 18px; margin: 2px 0 18px; display: flex; align-items: center; gap: 12px;
+        text-align: left; min-height: 64px;
+      }
+      .bigbtn:active { opacity: .85; }
+      .bigbtn .bb-main { font-size: 19px; font-weight: 700; line-height: 1.3; display: block; }
+      .bigbtn .bb-sub { font-size: 13px; opacity: .72; display: block; margin-top: 2px; }
+      .bigbtn .bb-arrow { margin-left: auto; font-size: 22px; flex: none; }
+
+      /* ---------- report cards ---------- */
+      .report-card {
+        border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface);
+        padding: 14px 16px; margin-bottom: 10px;
+      }
+      .report-card .rc-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+      .report-card .rc-badge {
+        background: var(--sel); color: var(--sel-ink); border-radius: 999px;
+        font-size: 12px; font-weight: 700; padding: 2px 10px;
+      }
+      .report-card .rc-new {
+        background: var(--accent-bg); color: var(--accent-ink); border-radius: 999px;
+        font-size: 12px; font-weight: 700; padding: 2px 9px;
+      }
+      .report-card .rc-range { font-size: 13px; color: var(--ink-3); }
+      .report-card .rc-text { font-size: 14.5px; line-height: 1.7; color: var(--ink-2); margin: 0; }
+      .report-card .chips { margin-top: 10px; }
+
+      /* ---------- period picker ---------- */
+      .period-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 6px; }
+      .period-opt {
+        border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+        border-radius: 10px; padding: 12px 10px; min-height: 48px; font-size: 15px; font-weight: 600;
+      }
+      .period-opt.on { background: var(--sel); color: var(--sel-ink); border-color: var(--sel); }
+      .settings-note { font-size: 13px; color: var(--ink-3); line-height: 1.6; margin: 10px 0 0; }
+
+      /* ---------- day view ---------- */
+      .daybar { display: flex; align-items: center; gap: 10px; padding: 4px 0 2px; }
+      #viewDay .editor { margin-top: 8px; border-top: 0; padding-top: 6px; }
+
+      footer.foot { margin-top: 44px; border-top: 1px solid var(--line); padding-top: 14px; font-size: 12.5px; color: var(--ink-3); }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <h1 id="appTitle">梦境记录</h1>
+        <div class="spacer"></div>
+        <div class="seg" role="group" aria-label="Language">
+          <button id="langZh" type="button">简</button>
+          <button id="langTw" type="button">繁</button>
+          <button id="langEn" type="button">EN</button>
+        </div>
+        <button class="toolbtn" id="exportBtn" type="button"></button>
+        <button class="toolbtn" id="importBtn" type="button"></button>
+        <button class="toolbtn" id="settingsBtn" type="button"></button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden />
+      </div>
+
+      <div class="hint" id="hsHint">
+        <p id="hsHintText"></p>
+        <button id="hsHintClose" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="tabs" id="mainTabs">
+        <button id="tabCal" type="button" class="on"></button>
+        <button id="tabDict" type="button"></button>
+      </div>
+
+      <main>
+        <section id="viewCal">
+          <button class="bigbtn" id="todayBigBtn" type="button">
+            <span><span class="bb-main" id="bigBtnMain"></span><span class="bb-sub" id="bigBtnSub"></span></span>
+            <span class="bb-arrow" aria-hidden="true">→</span>
+          </button>
+          <div id="reportArea"></div>
+          <div class="cal-head">
+            <button class="navbtn" id="prevMonth" type="button" aria-label="Previous month">‹</button>
+            <div class="ym" id="ymLabel"></div>
+            <button class="navbtn todaybtn" id="todayBtn" type="button"></button>
+            <button class="navbtn" id="nextMonth" type="button" aria-label="Next month">›</button>
+          </div>
+          <div class="dow" id="dowRow"></div>
+          <div class="grid" id="calGrid"></div>
+          <p class="cal-note" id="calNote"></p>
+
+          <h3 class="section-title" id="recurTitle"></h3>
+          <p class="section-sub" id="recurSub"></p>
+          <div id="recurBody"></div>
+        </section>
+
+        <section id="viewDay" hidden>
+          <div class="daybar">
+            <button class="toolbtn" id="backToCalBtn" type="button"></button>
+          </div>
+          <div class="editor" id="editor"></div>
+        </section>
+
+        <section id="viewDict" hidden>
+          <input class="dict-search" id="dictSearch" type="search" />
+          <div class="dict-grid" id="dictGrid"></div>
+          <p class="empty-note" id="dictEmpty" hidden></p>
+        </section>
+      </main>
+
+      <footer class="foot" id="footNote"></footer>
+    </div>
+
+    <!-- symbol detail -->
+    <div class="overlay" id="symbolOverlay">
+      <div class="sheet" role="dialog" aria-modal="true">
+        <h3 id="symName"></h3>
+        <p class="sub" id="symSub"></p>
+        <p class="body-text" id="symText"></p>
+        <p class="src-label" id="symSrcLabel"></p>
+        <div id="symSrcs"></div>
+        <p class="count-note" id="symCount"></p>
+        <div class="close-row">
+          <button class="btn primary" id="symClose" type="button"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- first-visit report picker -->
+    <div class="overlay" id="welcomeOverlay">
+      <div class="sheet" role="dialog" aria-modal="true">
+        <h3 id="welcomeTitle"></h3>
+        <p class="sub" id="welcomeSub"></p>
+        <div class="period-opts" id="welcomePeriods"></div>
+        <p class="settings-note" id="welcomeNote"></p>
+        <div class="modal-btns">
+          <button class="btn" id="welcomeNone" type="button"></button>
+          <button class="btn primary" id="welcomeSave" type="button"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- settings -->
+    <div class="overlay" id="settingsOverlay">
+      <div class="sheet" role="dialog" aria-modal="true">
+        <h3 id="settingsTitle"></h3>
+        <p class="sub" id="settingsSub"></p>
+        <div class="period-opts" id="settingsPeriods"></div>
+        <p class="settings-note" id="settingsNote"></p>
+        <div class="modal-btns">
+          <button class="btn" id="settingsCancel" type="button"></button>
+          <button class="btn primary" id="settingsSave" type="button"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- import confirm -->
+    <div class="overlay" id="importOverlay">
+      <div class="sheet" role="dialog" aria-modal="true">
+        <h3 id="importTitle"></h3>
+        <p class="body-text" id="importText"></p>
+        <div class="modal-btns">
+          <button class="btn" id="importCancel" type="button"></button>
+          <button class="btn primary" id="importConfirm" type="button"></button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+      /* ================= i18n ================= */
+      var I18N = {
+        zh: {
+          appTitle: "梦境记录",
+          tabCal: "日历", tabDict: "意象词典",
+          export: "导出备份", import: "导入备份",
+          today: "今天",
+          dow: ["一", "二", "三", "四", "五", "六", "日"],
+          weekdays: ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"],
+          monthFmt: function (y, m) { return y + " 年 " + (m + 1) + " 月"; },
+          dateFmt: function (y, m, d, wd) { return y + " 年 " + (m + 1) + " 月 " + d + " 日 · " + wd; },
+          calNote: "点任意一天记录或回看。记了梦的日子只显示一个彩色圆点、没有方形外框：颜色就是你给这个梦选的颜色，数字在圆点正中，选中的关键词（最多两个）沿着圆点的弧线弯曲着围在数字上方和下方。没记的日子是白色方格，数字也在方格正中；无梦之夜可以打上你自己的标签，和彩色的梦区分开。",
+          saved: "已自动保存", savedAt: "已保存 · ",
+          dayColor: "这个梦的颜色",
+          dayColorNote: "选好的颜色会显示在日历上：那一天的圆点就是这个颜色。",
+          noColor: "无标记",
+          manageColors: "管理我的颜色",
+          colorMgrTitle: "我的颜色",
+          colorMgrSub: "颜色的含义由你自己定义：给一种颜色起个名字（比如「噩梦」「美梦」「记不清」），再到日历里给某一天打上它。",
+          colorNamePh: "颜色名字，如：噩梦",
+          addColor: "添加", del: "删除",
+          presets: ["红", "橙", "黄", "绿", "青", "天蓝", "蓝", "紫", "粉", "灰"],
+          customColor: "＋ 自定义颜色",
+          customNamePh: "颜色名字（可不填）",
+          customDefault: "自定义",
+          noDreamQ: "昨晚没做梦？",
+          noDreamMark: "标记为无梦之夜",
+          noDreamPh: "标签文字（可不填），如：睡得很沉",
+          noDreamDefault: "无梦",
+          kwHint: "和下面「以前用过的关键词」不同，这里的词是你给这个场景记下的。带圆点的词会展示在日历上（每一天最多两个，分别在日期数字的上方和下方）。单击金色词：展开 / 收起它的释义；双击任意关键词：设为 / 取消在日历上展示。",
+          kwGuideDiffStrong: "本场景的词",
+          kwGuideDiff: "是你给这个场景记下的，和下面「以前用过的关键词」不一样。",
+          kwGuideCalStrong: "带圆点的词",
+          kwGuideCalPre: "会展示在",
+          kwGuideCalStrong2: "日历",
+          kwGuideCal: "上，每天最多 2 个，分别在日期数字的上方和下方。",
+          kwGuideSingleStrong: "金色词",
+          kwGuideSinglePre: "单击",
+          kwGuideSingle: "展开 / 收起它的释义，释义就显示在关键词正下方。",
+          kwGuideDoublePre: "双击",
+          kwGuideDoubleStrong: "任意关键词",
+          kwGuideDouble: "设为 / 取消在日历上展示。",
+          kwGuideSingleAction: "展开 / 收起释义",
+          kwGuideSingleTail: "，释义就显示在关键词正下方。",
+          kwGuideHide: "下次不再弹出",
+          kwHelpLabel: "查看关键词说明",
+          kwSrcPre: "来源（概括转述）：",
+          kwPanelShow: "在日历上展示",
+          kwPanelHide: "取消日历展示",
+          kwOnCalState: "这个词正展示在日历上",
+          kwOffCalState: "这个词没有展示在日历上",
+          kwNotInDict: "这是你自己添加的关键词，词典里暂时还没有它的释义。",
+          scene: "场景", addScene: "＋ 添加场景", delScene: "删除场景",
+          scenePh: "记下这个场景：发生了什么、有什么人、什么感觉……记不清也没关系，可以只填下面的关键词。",
+          voiceTip: "语音输入：点一下输入框，再点键盘上的麦克风按钮说话即可。",
+          keywords: "关键词",
+          kwPh: "输入关键词，回车添加",
+          addKw: "添加",
+          extract: "从文字中提取关键词",
+          extractNone: "没有在文字里找到词典收录的意象。",
+          extractDone: "已提取：",
+          reuseTitle: "以前用过的关键词（点一下加到当前场景）",
+          delDay: "清空这一天",
+          delDayConfirm: "确定要清空这一天的记录吗？此操作无法恢复。",
+          recurTitle: "反复出现的关键词",
+          recurSub: "在你的梦里出现过不止一次的词。金色的是词典意象，点开看解读。",
+          recurEmpty: "还没有重复出现的关键词。多记几天梦，这里会慢慢长出来。",
+          dictSearchPh: "搜索意象，如：坠落、水、蛇……",
+          dictEmpty: "没有找到匹配的意象。",
+          srcLabel: "解读来源（概括转述）",
+          timesInDreams: function (n) { return "这个意象在你的梦里出现过 " + n + " 次。"; },
+          close: "关闭", cancel: "取消",
+          importTitle: "导入备份",
+          importText: "导入会把备份里的记录合并进来：同一天的记录以备份为准，你自己创建的颜色会保留并合并。确定导入吗？",
+          importConfirm: "导入",
+          importBad: "这个文件读不了，可能不是本页面的备份文件。",
+          importDone: "导入完成。",
+          hsHint: "小提示：在 Safari 里点底部的「分享」按钮，再选「添加到主屏幕」，就能像 App 一样一点打开；记录只存在这台设备上，建议偶尔用「导出备份」存一份。",
+          foot: "记录只保存在你自己的浏览器里，不会上传到任何地方。换设备或清理浏览器数据前，请先导出备份。在 Safari 里点底部的「分享」按钮、选「添加到主屏幕」，就能像 App 一样打开，也能降低数据被自动清理的风险。意象解读为心理学经典著作观点的概括转述，仅供参考，不是心理诊断。",
+          confirm: "确定",
+          settings: "设置",
+          bigRecord: "记录今天的梦",
+          bigRecordDone: "今天已记录 · 继续补充",
+          backToCal: "← 返回日历",
+          welcomeTitle: "想要定期的梦境总结吗？",
+          welcomeSub: "选一个或多个周期。每个周期结束后，你下次打开这里时，顶部会出现一张总结卡片，回顾那段时间里反复出现的关键词，再配上几句简短的解读。",
+          welcomeNote: "总结只在这台设备上、用词典里的释义拼出来，不联网、不上传。之后随时可以在上方主栏的「设置」里改周期，也可以全部关掉。",
+          welcomeNone: "不需要",
+          saveSettings: "保存",
+          settingsTitle: "设置",
+          settingsSub: "梦境总结周期（可多选；一个都不选就没有总结）",
+          settingsNote: "周期结束后不会准点推送——你下次打开时，总结卡片会出现在日历顶部。以前的总结会一直保留，可以往下翻看。",
+          periodNames: { weekly: "梦境周报", monthly: "梦境月报", quarterly: "梦境季报", yearly: "梦境年报" },
+          periodShort: { weekly: "周报", monthly: "月报", quarterly: "季报", yearly: "年报" },
+          periodDesc: { weekly: "这一周", monthly: "这个月", quarterly: "这三个月", yearly: "这一年" },
+          reportTitle: "梦境总结",
+          reportNew: "新",
+          reportDays: function (n) { return "你记录了 " + n + " 天的梦。"; },
+          reportTopPre: "反复出现的是：",
+          reportTimes: function (n) { return "出现 " + n + " 次"; },
+          reportAbout: "关于",
+          reportNoKw: "这段时间你记下了梦，但还没有留下关键词——下次哪怕只记一两个词，总结也会更有意思。",
+          reportNoDict: "这些词都是你自己记下的，词典里暂时还没有它们的释义；它们对你的意义，只有你最清楚。"
+        },
+        tw: {
+          appTitle: "夢境記錄",
+          tabCal: "日曆", tabDict: "意象詞典",
+          export: "匯出備份", import: "匯入備份",
+          today: "今天",
+          dow: ["一", "二", "三", "四", "五", "六", "日"],
+          weekdays: ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"],
+          monthFmt: function (y, m) { return y + " 年 " + (m + 1) + " 月"; },
+          dateFmt: function (y, m, d, wd) { return y + " 年 " + (m + 1) + " 月 " + d + " 日 · " + wd; },
+          calNote: "點任意一天記錄或回看。記了夢的日子只顯示一個彩色圓點、沒有方形外框：顏色就是你給這個夢選的顏色，數字在圓點正中，選中的關鍵詞（最多兩個）沿著圓點的弧線彎曲著圍在數字上方和下方。沒記的日子是白色方格，數字也在方格正中；無夢之夜可以打上你自己的標籤，和彩色的夢區分開。",
+          saved: "已自動保存", savedAt: "已保存 · ",
+          dayColor: "這個夢的顏色",
+          dayColorNote: "選好的顏色會顯示在日曆上：那一天的圓點就是這個顏色。",
+          noColor: "無標記",
+          manageColors: "管理我的顏色",
+          colorMgrTitle: "我的顏色",
+          colorMgrSub: "顏色的含義由你自己定義：給一種顏色起個名字（比如「噩夢」「美夢」「記不清」），再到日曆裡給某一天打上它。",
+          colorNamePh: "顏色名字，如：噩夢",
+          addColor: "添加", del: "刪除",
+          presets: ["紅", "橙", "黃", "綠", "青", "天藍", "藍", "紫", "粉", "灰"],
+          customColor: "＋ 自定義顏色",
+          customNamePh: "顏色名字（可不填）",
+          customDefault: "自定義",
+          noDreamQ: "昨晚沒做夢？",
+          noDreamMark: "標記為無夢之夜",
+          noDreamPh: "標籤文字（可不填），如：睡得很沉",
+          noDreamDefault: "無夢",
+          kwHint: "和下面「以前用過的關鍵詞」不同，這裡的詞是你給這個場景記下的。帶圓點的詞會展示在日曆上（每一天最多兩個，分別在日期數字的上方和下方）。單擊金色詞：展開 / 收起它的釋義；雙擊任意關鍵詞：設為 / 取消在日曆上展示。",
+          kwGuideDiffStrong: "本場景的詞",
+          kwGuideDiff: "是你給這個場景記下的，和下面「以前用過的關鍵詞」不一樣。",
+          kwGuideCalStrong: "帶圓點的詞",
+          kwGuideCalPre: "會展示在",
+          kwGuideCalStrong2: "日曆",
+          kwGuideCal: "上，每天最多 2 個，分別在日期數字的上方和下方。",
+          kwGuideSingleStrong: "金色詞",
+          kwGuideSinglePre: "單擊",
+          kwGuideSingle: "展開 / 收起它的釋義，釋義就顯示在關鍵詞正下方。",
+          kwGuideDoublePre: "雙擊",
+          kwGuideDoubleStrong: "任意關鍵詞",
+          kwGuideDouble: "設為 / 取消在日曆上展示。",
+          kwGuideSingleAction: "展開 / 收起釋義",
+          kwGuideSingleTail: "，釋義就顯示在關鍵詞正下方。",
+          kwGuideHide: "下次不再彈出",
+          kwHelpLabel: "查看關鍵詞說明",
+          kwSrcPre: "來源（概括轉述）：",
+          kwPanelShow: "在日曆上展示",
+          kwPanelHide: "取消日曆展示",
+          kwOnCalState: "這個詞正展示在日曆上",
+          kwOffCalState: "這個詞沒有展示在日曆上",
+          kwNotInDict: "這是你自己添加的關鍵詞，詞典裡暫時還沒有它的釋義。",
+          scene: "場景", addScene: "＋ 添加場景", delScene: "刪除場景",
+          scenePh: "記下這個場景：發生了什麼、有什麼人、什麼感覺……記不清也沒關係，可以只填下面的關鍵詞。",
+          voiceTip: "語音輸入：點一下輸入框，再點鍵盤上的麥克風按鈕說話即可。",
+          keywords: "關鍵詞",
+          kwPh: "輸入關鍵詞，回車添加",
+          addKw: "添加",
+          extract: "從文字中提取關鍵詞",
+          extractNone: "沒有在文字裡找到詞典收錄的意象。",
+          extractDone: "已提取：",
+          reuseTitle: "以前用過的關鍵詞（點一下加到當前場景）",
+          delDay: "清空這一天",
+          delDayConfirm: "確定要清空這一天的記錄嗎？此操作無法恢復。",
+          recurTitle: "反覆出現的關鍵詞",
+          recurSub: "在你的夢裡出現過不止一次的詞。金色的是詞典意象，點開看解讀。",
+          recurEmpty: "還沒有重複出現的關鍵詞。多記幾天夢，這裡會慢慢長出來。",
+          dictSearchPh: "搜索意象，如：墜落、水、蛇……",
+          dictEmpty: "沒有找到匹配的意象。",
+          srcLabel: "解讀來源（概括轉述）",
+          timesInDreams: function (n) { return "這個意象在你的夢裡出現過 " + n + " 次。"; },
+          close: "關閉", cancel: "取消",
+          importTitle: "匯入備份",
+          importText: "匯入會把備份裡的記錄合並進來：同一天的記錄以備份為準，你自己創建的顏色會保留併合並。確定匯入嗎？",
+          importConfirm: "匯入",
+          importBad: "這個文件讀不了，可能不是本頁面的備份文件。",
+          importDone: "匯入完成。",
+          hsHint: "小提示：在 Safari 裡點底部的「分享」按鈕，再選「添加到主屏幕」，就能像 App 一樣一點打開；記錄只存在這臺設備上，建議偶爾用「匯出備份」存一份。",
+          foot: "記錄只保存在你自己的瀏覽器裡，不會上傳到任何地方。換設備或清理瀏覽器數據前，請先匯出備份。在 Safari 裡點底部的「分享」按鈕、選「添加到主屏幕」，就能像 App 一樣打開，也能降低數據被自動清理的風險。意象解讀為心理學經典著作觀點的概括轉述，僅供參考，不是心理診斷。",
+          confirm: "確定",
+          settings: "設置",
+          bigRecord: "記錄今天的夢",
+          bigRecordDone: "今天已記錄 · 繼續補充",
+          backToCal: "← 返回日曆",
+          welcomeTitle: "想要定期的夢境總結嗎？",
+          welcomeSub: "選一個或多個週期。每個週期結束後，你下次打開這裡時，頂部會出現一張總結卡片，回顧那段時間裡反覆出現的關鍵詞，再配上幾句簡短的解讀。",
+          welcomeNote: "總結只在這臺設備上、用詞典裡的釋義拼出來，不聯網、不上傳。之後隨時可以在上方主欄的「設置」裡改週期，也可以全部關掉。",
+          welcomeNone: "不需要",
+          saveSettings: "保存",
+          settingsTitle: "設置",
+          settingsSub: "夢境總結週期（可多選；一個都不選就沒有總結）",
+          settingsNote: "週期結束後不會準點推送——你下次打開時，總結卡片會出現在日曆頂部。以前的總結會一直保留，可以往下翻看。",
+          periodNames: { weekly: "夢境週報", monthly: "夢境月報", quarterly: "夢境季報", yearly: "夢境年報" },
+          periodShort: { weekly: "週報", monthly: "月報", quarterly: "季報", yearly: "年報" },
+          periodDesc: { weekly: "這一週", monthly: "這個月", quarterly: "這三個月", yearly: "這一年" },
+          reportTitle: "夢境總結",
+          reportNew: "新",
+          reportDays: function (n) { return "你記錄了 " + n + " 天的夢。"; },
+          reportTopPre: "反覆出現的是：",
+          reportTimes: function (n) { return "出現 " + n + " 次"; },
+          reportAbout: "關於",
+          reportNoKw: "這段時間你記下了夢，但還沒有留下關鍵詞——下次哪怕只記一兩個詞，總結也會更有意思。",
+          reportNoDict: "這些詞都是你自己記下的，詞典裡暫時還沒有它們的釋義；它們對你的意義，只有你最清楚。"
+        },
+        en: {
+          appTitle: "Dream Journal",
+          tabCal: "Calendar", tabDict: "Symbol Dictionary",
+          export: "Export backup", import: "Import backup",
+          today: "Today",
+          dow: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+          weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+          monthFmt: function (y, m) { return ["January","February","March","April","May","June","July","August","September","October","November","December"][m] + " " + y; },
+          dateFmt: function (y, m, d, wd) { return wd + ", " + ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m] + " " + d + ", " + y; },
+          calNote: "Tap any day to record or revisit. A day with a dream shows just a colored dot, with no square frame: the color is the one you picked for that dream, the date sits in the middle of the dot, and your chosen keywords (up to two) curve around the dot, above and below the number. Days without a dream are white squares with the date in the centre; a dreamless night can carry your own tag to set it apart.",
+          saved: "Saved automatically", savedAt: "Saved · ",
+          dayColor: "Color of this dream",
+          dayColorNote: "The color you pick is shown on the calendar: that day's dot takes this color.",
+          noColor: "No tag",
+          manageColors: "Manage my colors",
+          colorMgrTitle: "My Colors",
+          colorMgrSub: "You define what each color means: give a color a name (e.g. “Nightmare”, “Sweet dream”, “Too fuzzy to recall”), then tag any day with it from the calendar.",
+          colorNamePh: "Color name, e.g. Nightmare",
+          addColor: "Add", del: "Delete",
+          presets: ["Red", "Orange", "Yellow", "Green", "Teal", "Sky", "Blue", "Purple", "Pink", "Gray"],
+          customColor: "＋ Custom color",
+          customNamePh: "Name for this color (optional)",
+          customDefault: "Custom",
+          noDreamQ: "Didn't dream last night?",
+          noDreamMark: "Mark as a dreamless night",
+          noDreamPh: "Tag text (optional), e.g. Slept deeply",
+          noDreamDefault: "No dream",
+          kwHint: "Unlike the reused keywords below, these are the words you recorded for this scene. Words with a dot are shown on the calendar (up to two per day, above and below the date number). Single-tap a gold word to open / close its interpretation; double-tap any keyword to show / hide it on the calendar.",
+          kwGuideDiffStrong: "Words for this scene",
+          kwGuideDiff: "are the ones you recorded here — different from “Keywords you've used before” below.",
+          kwGuideCalStrong: "Words with a dot",
+          kwGuideCalPre: "appear on the",
+          kwGuideCalStrong2: "calendar",
+          kwGuideCal: ", up to 2 per day, above and below the date number.",
+          kwGuideSingleStrong: "gold word",
+          kwGuideSinglePre: "Single-tap a",
+          kwGuideSingle: "to open / close its interpretation, shown right below the keywords.",
+          kwGuideDoublePre: "Double-tap",
+          kwGuideDoubleStrong: "any keyword",
+          kwGuideDouble: "to show / hide it on the calendar.",
+          kwGuideSingleAction: "open / close its reading",
+          kwGuideSingleTail: ", shown right below the keywords.",
+          kwGuideHide: "Don't show this again",
+          kwHelpLabel: "Show keyword guide",
+          kwSrcPre: "Sources (paraphrased): ",
+          kwPanelShow: "Show on calendar",
+          kwPanelHide: "Remove from calendar",
+          kwOnCalState: "This word is shown on the calendar",
+          kwOffCalState: "This word is not shown on the calendar",
+          kwNotInDict: "This is a keyword you added yourself — the dictionary doesn't have an interpretation for it yet.",
+          scene: "Scene", addScene: "＋ Add scene", delScene: "Delete scene",
+          scenePh: "Write down this scene: what happened, who was there, how it felt… If it's fuzzy, that's fine — keywords alone are enough.",
+          voiceTip: "Voice input: tap the field, then tap the microphone key on your keyboard and speak.",
+          keywords: "Keywords",
+          kwPh: "Type a keyword, press Enter",
+          addKw: "Add",
+          extract: "Extract keywords from text",
+          extractNone: "No dictionary symbols found in the text.",
+          extractDone: "Extracted: ",
+          reuseTitle: "Keywords you've used before (tap to add to the current scene)",
+          delDay: "Clear this day",
+          delDayConfirm: "Clear all records for this day? This cannot be undone.",
+          recurTitle: "Recurring Keywords",
+          recurSub: "Words that have appeared in your dreams more than once. Gold ones are dictionary symbols — tap for the interpretation.",
+          recurEmpty: "No recurring keywords yet. After a few more days of dreams, they'll start to appear here.",
+          dictSearchPh: "Search symbols: falling, water, snake…",
+          dictEmpty: "No matching symbols.",
+          srcLabel: "Sources (paraphrased summaries)",
+          timesInDreams: function (n) { return "This symbol has appeared in your dreams " + n + (n === 1 ? " time." : " times."); },
+          close: "Close", cancel: "Cancel",
+          importTitle: "Import Backup",
+          importText: "Importing merges the backup into your journal: for the same day, the backup wins; your own colors are kept and merged. Continue?",
+          importConfirm: "Import",
+          importBad: "Couldn't read that file — it may not be a backup from this page.",
+          importDone: "Import complete.",
+          hsHint: "Tip: in Safari, tap Share, then “Add to Home Screen” to open this like an app. Records live only on this device — export a backup now and then.",
+          foot: "Records are stored only in your own browser and never uploaded anywhere. Export a backup before switching devices or clearing browser data. In Safari, tap Share → “Add to Home Screen” to open this like an app and reduce the risk of data being auto-cleared. Interpretations are paraphrased summaries of classic psychology texts, for reflection only — not a diagnosis.",
+          confirm: "Confirm",
+          settings: "Settings",
+          bigRecord: "Record today's dream",
+          bigRecordDone: "Today recorded · Add more",
+          backToCal: "← Back to calendar",
+          welcomeTitle: "Want regular dream summaries?",
+          welcomeSub: "Pick one or more cycles. When a cycle ends, the next time you open this page a summary card will appear at the top, looking back at the keywords that kept showing up, with a few short lines of interpretation.",
+          welcomeNote: "Summaries are put together on this device from the dictionary's readings — nothing is uploaded or sent anywhere. You can change the cycles anytime in Settings in the top bar, or turn them all off.",
+          welcomeNone: "No thanks",
+          saveSettings: "Save",
+          settingsTitle: "Settings",
+          settingsSub: "Dream summary cycles (multi-select; select none for no summaries)",
+          settingsNote: "There's no timed push — when a cycle ends, the summary card appears at the top of the calendar the next time you open the page. Past summaries are kept, so you can scroll back through them.",
+          periodNames: { weekly: "Weekly dream report", monthly: "Monthly dream report", quarterly: "Quarterly dream report", yearly: "Yearly dream report" },
+          periodShort: { weekly: "Weekly", monthly: "Monthly", quarterly: "Quarterly", yearly: "Yearly" },
+          periodDesc: { weekly: "this week", monthly: "this month", quarterly: "these three months", yearly: "this year" },
+          reportTitle: "Dream Summaries",
+          reportNew: "New",
+          reportDays: function (n) { return "you recorded dreams on " + n + (n === 1 ? " day." : " days."); },
+          reportTopPre: "The words that kept coming back: ",
+          reportTimes: function (n) { return n + (n === 1 ? " time" : " times"); },
+          reportAbout: "On",
+          reportNoKw: "You wrote dreams down in this period but left no keywords — next time, even one or two words will make the summary richer.",
+          reportNoDict: "These words are your own, and the dictionary has no readings for them yet; what they mean is something only you know."
+        }
+      };
+
+      /* ================= symbol dictionary ================= */
+      var SRC = {
+        freud: { zh: "弗洛伊德《梦的解析》", tw: "弗洛伊德《夢的解析》", en: "Sigmund Freud — The Interpretation of Dreams" },
+        jung:  { zh: "荣格《人及其象征》", tw: "榮格《人及其象徵》", en: "Carl G. Jung — Man and His Symbols" },
+        fromm: { zh: "弗洛姆《被遗忘的语言》", tw: "弗洛姆《被遺忘的語言》", en: "Erich Fromm — The Forgotten Language" }
+      };
+      var DICT = [
+        { id:"falling", zh:"坠落", tw:"墜落", en:"Falling",
+          synZh:["坠落","掉下去","掉落","跌落","摔落","摔下去","掉下","坠下","高空坠落","坠落感"], synTw:["墜落","掉下去","掉落","跌落","摔落","摔下去","掉下","墜下","高空墜落","墜落感"],
+          synEn:["falling","fell down","fall down","plummet"],
+          izh:"常与失控感和不安全感有关：现实里某件事正在脱离掌控，或害怕失去地位与支持。弗洛伊德把它和「放下戒备、交出控制」联系在一起；荣格学派则提醒，坠落有时是提醒意识落回地面，正视被忽略的现实。",
+          itw:"常與失控感和不安全感有關：現實裡某件事正在脫離掌控，或害怕失去地位與支持。弗洛伊德把它和「放下戒備、交出控制」聯繫在一起；榮格學派則提醒，墜落有時是提醒意識落回地面，正視被忽略的現實。",
+          ien:"Often tied to a loss of control or support in waking life — something slipping from your grasp, or fear of failure. Freud linked falling with surrendering control; Jungian writers read it as the conscious mind being pulled back to ground it has been ignoring.",
+          src:["freud","jung"] },
+        { id:"flying", zh:"飞翔", tw:"飛翔", en:"Flying",
+          synZh:["飞翔","飞起来","飞上天","飞行","飞在天上","漂浮","浮在空中"], synTw:["飛翔","飛起來","飛上天","飛行","飛在天上","漂浮","浮在空中"],
+          synEn:["flying","fly up","soaring","floating in the air"],
+          izh:"最经典的愉悦梦意象之一，常象征自由、解脱和超越限制的渴望，有时也伴随对能力的自信。弗洛伊德注意到这类梦常唤起童年被抛举、荡秋千的身体记忆；若飞得吃力或怕掉下来，则可能藏着对失控的另一面担忧。",
+          itw:"最經典的愉悅夢意象之一，常象徵自由、解脫和超越限制的渴望，有時也伴隨對能力的自信。弗洛伊德注意到這類夢常喚起童年被拋舉、盪鞦韆的身體記憶；若飛得吃力或怕掉下來，則可能藏著對失控的另一面擔憂。",
+          ien:"One of the classic joyful dream images, usually symbolizing freedom, release, and the wish to rise above limits. Freud traced it partly to childhood bodily memories of being swung and tossed; if the flying feels effortful or frightening, a worry about losing control may be hiding underneath.",
+          src:["freud","jung"] },
+        { id:"chased", zh:"被追赶", tw:"被追趕", en:"Being Chased",
+          synZh:["被追赶","被追","追赶我","有人追","逃跑","被追杀","追我"], synTw:["被追趕","被追","追趕我","有人追","逃跑","被追殺","追我"],
+          synEn:["being chased","chased","running away","someone chasing"],
+          izh:"最常见的焦虑梦之一。追你的东西往往象征你正在回避的情绪、责任或问题——越逃避，它追得越紧。荣格学派会问：追赶者是什么样子？它可能正是你不愿面对的自己的一部分。",
+          itw:"最常見的焦慮夢之一。追你的東西往往象徵你正在迴避的情緒、責任或問題——越逃避，它追得越緊。榮格學派會問：追趕者是什麼樣子？它可能正是你不願面對的自己的一部分。",
+          ien:"One of the most common anxiety dreams. Whatever pursues you often stands for an emotion, duty, or problem you are avoiding — the more you run, the closer it gets. Jungian work asks what the pursuer looks like: it may be a part of yourself you would rather not face.",
+          src:["jung","fromm"] },
+        { id:"teeth", zh:"牙齿脱落", tw:"牙齒脫落", en:"Teeth Falling Out",
+          synZh:["牙齿脱落","掉牙","牙齿掉了","牙掉了","牙齿松动","拔牙"], synTw:["牙齒脫落","掉牙","牙齒掉了","牙掉了","牙齒鬆動","拔牙"],
+          synEn:["teeth falling","tooth falling","losing teeth","teeth loose"],
+          izh:"流传最广的梦意象之一，常被联系到对衰老、失去魅力或无力感的担忧，也可能对应「说错话」的羞耻。弗洛伊德把它与压抑的欲望和惩罚焦虑相连；不同文化里也有人把它解读为对亲人健康的牵挂——不必当真，留意自己最近在意什么更重要。",
+          itw:"流傳最廣的夢意象之一，常被聯繫到對衰老、失去魅力或無力感的擔憂，也可能對應「說錯話」的羞恥。弗洛伊德把它與壓抑的慾望和懲罰焦慮相連；不同文化裡也有人把它解讀為對親人健康的牽掛——不必當真，留意自己最近在意什麼更重要。",
+          ien:"One of the most widely reported dream images, often linked to worries about aging, losing attractiveness, or feeling powerless — sometimes also shame about words spoken. Freud connected it with repressed wishes and punishment anxiety. What matters most is what you have been preoccupied with lately.",
+          src:["freud","jung"] },
+        { id:"water", zh:"水", tw:"水", en:"Water",
+          synZh:["水","洪水","河水","湖水","游泳","淹水","水里"], synTw:["水","洪水","河水","湖水","游泳","淹水","水裡"],
+          synEn:["water","flood","river","lake","swimming"],
+          izh:"在荣格心理学里，水是潜意识最常见的象征：平静的水面像情绪的稳定，浑浊或汹涌的水则像被压抑的情感正在翻涌。掉进水里、被水淹没，常出现在压力大、情绪无处安放的时期。",
+          itw:"在榮格心理學裡，水是潛意識最常見的象徵：平靜的水面像情緒的穩定，渾濁或洶湧的水則像被壓抑的情感正在翻湧。掉進水裡、被水淹沒，常出現在壓力大、情緒無處安放的時期。",
+          ien:"In Jungian psychology, water is one of the most common symbols of the unconscious: calm water suggests settled feelings, while muddy or surging water points to emotions stirring beneath the surface. Falling into water or being submerged often appears in periods of stress.",
+          src:["jung"] },
+        { id:"ocean", zh:"海洋", tw:"海洋", en:"Ocean",
+          synZh:["海洋","大海","海边","海浪","海里","海水"], synTw:["海洋","大海","海邊","海浪","海里","海水"],
+          synEn:["ocean","sea","seashore","waves"],
+          izh:"荣格把大海看作集体潜意识的浩瀚象征——比个人的河流、湖泊更深、更不可测。面对大海的梦常出现在人生的转折期：既可能感到渺小和未知，也可能是被某种更大的力量托住的安慰。",
+          itw:"榮格把大海看作集體潛意識的浩瀚象徵——比個人的河流、湖泊更深、更不可測。面對大海的夢常出現在人生的轉折期：既可能感到渺小和未知，也可能是被某種更大的力量托住的安慰。",
+          ien:"Jung saw the sea as a vast symbol of the collective unconscious — deeper and less knowable than any personal river or lake. Dreams of facing the ocean often come at turning points in life, bringing both a sense of smallness before the unknown and the comfort of being held by something larger.",
+          src:["jung"] },
+        { id:"exam", zh:"考试", tw:"考試", en:"Exam",
+          synZh:["考试","考场","试卷","答题","测验","高考"], synTw:["考試","考場","試卷","答題","測驗","高考"],
+          synEn:["exam","test paper","taking a test","quiz"],
+          izh:"弗洛伊德专门讨论过考试梦：有趣的是，人们常梦见自己早已通过的考试又没通过。他认为这类梦多出现在面临考验、怕被评判的时候，梦其实在用过去「最后还是过了」的经历安慰你。成年后反复做考试梦，往往和工作中的被审视感有关。",
+          itw:"弗洛伊德專門討論過考試夢：有趣的是，人們常夢見自己早已通過的考試又沒通過。他認為這類夢多出現在面臨考驗、怕被評判的時候，夢其實在用過去「最後還是過了」的經歷安慰你。成年後反覆做考試夢，往往和工作中的被審視感有關。",
+          ien:"Freud discussed exam dreams specifically: curiously, people often dream of failing an exam they actually passed long ago. He read these dreams as appearing before real tests and judgments — the dream quietly consoles you with the memory that you made it through before. In adults they often echo the feeling of being evaluated at work.",
+          src:["freud"] },
+        { id:"naked", zh:"当众裸体", tw:"當眾裸體", en:"Naked in Public",
+          synZh:["裸体","没穿衣服","光着身子","赤身","没穿衣"], synTw:["裸體","沒穿衣服","光著身子","赤身","沒穿衣"],
+          synEn:["naked","no clothes","undressed in public","nude"],
+          izh:"弗洛伊德的经典例子：梦里自己没穿衣服、当众羞耻，而旁人却常常若无其事。他认为这类梦关乎「被看见」的渴望与羞耻的混合——害怕真实的自己暴露，又隐隐希望被接纳。今天多被解读为在新环境、新关系里的不安全感。",
+          itw:"弗洛伊德的經典例子：夢裡自己沒穿衣服、當眾羞恥，而旁人卻常常若無其事。他認為這類夢關乎「被看見」的渴望與羞恥的混合——害怕真實的自己暴露，又隱隱希望被接納。今天多被解讀為在新環境、新關係裡的不安全感。",
+          ien:"A classic example in Freud: you are unclothed and ashamed in the dream, while bystanders oddly pay no attention. He read it as a mix of shame and the wish to be seen — fear of your real self being exposed, alongside a hope of being accepted. Today it is often linked to insecurity in new settings or relationships.",
+          src:["freud"] },
+        { id:"death", zh:"死亡", tw:"死亡", en:"Death",
+          synZh:["死亡","死去","去世","死了","葬礼","坟墓","尸体"], synTw:["死亡","死去","去世","死了","葬禮","墳墓","屍體"],
+          synEn:["death","died","funeral","grave","dead body"],
+          izh:"梦到死亡很少是预言。荣格学派通常把它读作「结束与新生」：某个阶段、关系或旧的自我正在告别。梦见亲人去世，也常只是分离焦虑或关系变化的回声。弗洛姆提醒，梦的语言是象征的，不要按字面吓自己。",
+          itw:"夢到死亡很少是預言。榮格學派通常把它讀作「結束與新生」：某個階段、關係或舊的自我正在告別。夢見親人去世，也常只是分離焦慮或關係變化的回聲。弗洛姆提醒，夢的語言是象徵的，不要按字面嚇自己。",
+          ien:"Dreams of death are rarely predictions. Jungian reading usually treats death as ending-and-beginning: a phase, a relationship, or an old self is being let go. Dreaming that a loved one dies often echoes separation anxiety or a changing relationship. Fromm reminds us that dream language is symbolic — don't frighten yourself by reading it literally.",
+          src:["jung","fromm"] },
+        { id:"snake", zh:"蛇", tw:"蛇", en:"Snake",
+          synZh:["蛇","蟒蛇","毒蛇"], synTw:["蛇","蟒蛇","毒蛇"],
+          synEn:["snake","serpent","python"],
+          izh:"跨文化最古老的梦意象之一。弗洛伊德多从本能欲望的角度解读；荣格则看重蛇的双面性：危险与疗愈、蜕皮与重生。蛇在梦里的状态很重要——是攻击、逃走，还是安静地蜕皮，对应的心境完全不同。",
+          itw:"跨文化最古老的夢意象之一。弗洛伊德多從本能慾望的角度解讀；榮格則看重蛇的雙面性：危險與療愈、蛻皮與重生。蛇在夢裡的狀態很重要——是攻擊、逃走，還是安靜地蛻皮，對應的心境完全不同。",
+          ien:"One of the oldest dream symbols across cultures. Freud read the snake largely through instinct and desire; Jung emphasized its double nature — danger and healing, shedding skin and renewal. What the snake is doing matters: attacking, fleeing, or quietly shedding its skin each points to a different state of mind.",
+          src:["freud","jung"] },
+        { id:"house", zh:"房子", tw:"房子", en:"House",
+          synZh:["房子","房间","老房子","新房","屋子","故居"], synTw:["房子","房間","老房子","新房","屋子","故居"],
+          synEn:["house","room","old house","home"],
+          izh:"荣格记录过一个著名的「房子梦」：一层层往下走的房间像心灵的不同层次。房子常被读作自我的象征——门窗是与外界的通道，地下室藏着潜意识，陌生的房间则可能是你尚未发现的性格侧面。房子的新旧、明暗，往往就是你近来的内在状态。",
+          itw:"榮格記錄過一個著名的「房子夢」：一層層往下走的房間像心靈的不同層次。房子常被讀作自我的象徵——門窗是與外界的通道，地下室藏著潛意識，陌生的房間則可能是你尚未發現的性格側面。房子的新舊、明暗，往往就是你近來的內在狀態。",
+          ien:"Jung recorded a famous house dream in which descending rooms felt like layers of the psyche. A house is often read as a symbol of the self: doors and windows connect to the outside world, the basement holds the unconscious, and unfamiliar rooms may be undiscovered sides of your character. The house's condition often mirrors your inner state.",
+          src:["jung","freud"] },
+        { id:"lost", zh:"迷路", tw:"迷路", en:"Being Lost",
+          synZh:["迷路","找不到路","找不到家","走失","迷失方向"], synTw:["迷路","找不到路","找不到家","走失","迷失方向"],
+          synEn:["lost","can't find the way","cannot find the way","can't find my way"],
+          izh:"迷路梦常出现在人生方向不确定的时候：换工作、搬家、关系变动，或单纯觉得「不知道接下来往哪走」。荣格学派会把找不到的路看作意识与潜意识暂时失联，梦在催促你停下来重新定位。",
+          itw:"迷路夢常出現在人生方向不確定的時候：換工作、搬家、關係變動，或單純覺得「不知道接下來往哪走」。榮格學派會把找不到的路看作意識與潛意識暫時失聯，夢在催促你停下來重新定位。",
+          ien:"Dreams of being lost tend to appear when direction in life feels uncertain — a job change, a move, a shifting relationship, or simply not knowing what comes next. Jungian reading sees the missing path as a temporary disconnection between conscious and unconscious, urging you to stop and reorient.",
+          src:["jung"] },
+        { id:"late", zh:"迟到", tw:"遲到", en:"Being Late",
+          synZh:["迟到","来不及","赶不上","错过时间","要迟到了"], synTw:["遲到","來不及","趕不上","錯過時間","要遲到了"],
+          synEn:["late","running late","going to miss","missed the"],
+          izh:"赶不上、来不及的梦是典型的焦虑梦，常和现实中对时间、承诺或机会的压力相连。弗洛伊德在讨论焦虑梦时提到，梦里的「来不及」有时恰恰来自白天被压抑的愿望与义务的冲突：既想赴约，又想逃开。",
+          itw:"趕不上、來不及的夢是典型的焦慮夢，常和現實中對時間、承諾或機會的壓力相連。弗洛伊德在討論焦慮夢時提到，夢裡的「來不及」有時恰恰來自白天被壓抑的願望與義務的衝突：既想赴約，又想逃開。",
+          ien:"Dreams of being late or missing something are classic anxiety dreams, tied to real pressure around time, promises, or opportunities. In Freud's discussion of anxiety dreams, the feeling of “not making it” can arise from a conflict between duty and a wish to escape it — wanting to show up and wanting to run away at once.",
+          src:["freud"] },
+        { id:"fire", zh:"火", tw:"火", en:"Fire",
+          synZh:["火","着火","火灾","火焰","燃烧"], synTw:["火","著火","火災","火焰","燃燒"],
+          synEn:["fire","flames","burning","caught fire"],
+          izh:"火象征强烈而难以控制的能量：激情、愤怒、欲望，或正在失控的局面。荣格把火也看作转化的元素——烧掉旧的，才有新的。梦里是温暖炉火还是蔓延的火灾，决定了它更接近安慰还是警告。",
+          itw:"火象徵強烈而難以控制的能量：激情、憤怒、慾望，或正在失控的局面。榮格把火也看作轉化的元素——燒掉舊的，才有新的。夢裡是溫暖爐火還是蔓延的火災，決定了它更接近安慰還是警告。",
+          ien:"Fire symbolizes intense, hard-to-control energy: passion, anger, desire, or a situation getting out of hand. Jung also treated fire as an element of transformation — the old burns away so the new can come. A warm hearth and a spreading blaze carry very different messages.",
+          src:["jung","fromm"] },
+        { id:"rain", zh:"雨", tw:"雨", en:"Rain",
+          synZh:["下雨","雨","暴雨","淋雨","雨天"], synTw:["下雨","雨","暴雨","淋雨","雨天"],
+          synEn:["rain","rainstorm","raining","soaked by rain"],
+          izh:"雨常被读作情绪的释放与洗涤：压抑已久的感受终于落下来。毛毛细雨可能对应淡淡的忧伤，暴雨则像情绪决堤；也有人把雨后初晴的梦看作低谷将过的信号。结合梦里你是躲雨、淋雨还是撑伞，含义会更具体。",
+          itw:"雨常被讀作情緒的釋放與洗滌：壓抑已久的感受終於落下來。毛毛細雨可能對應淡淡的憂傷，暴雨則像情緒決堤；也有人把雨後初晴的夢看作低谷將過的信號。結合夢裡你是躲雨、淋雨還是撐傘，含義會更具體。",
+          ien:"Rain is often read as emotional release and cleansing — feelings long held back finally falling. A drizzle may match a quiet sadness, a downpour an emotional flood; rain clearing can signal that a low period is passing. Whether you shelter, get soaked, or carry an umbrella sharpens the meaning.",
+          src:["jung"] },
+        { id:"bridge", zh:"桥", tw:"橋", en:"Bridge",
+          synZh:["桥","过桥","桥上","断桥"], synTw:["橋","過橋","橋上","斷橋"],
+          synEn:["bridge","crossing a bridge","broken bridge"],
+          izh:"桥是过渡的象征：从一种状态走向另一种状态——新工作、新城市、新阶段。桥是否稳固、能不能走过去，映射着你对这次转变的信心。站在桥中间犹豫，往往就是现实里进退两难的心情。",
+          itw:"橋是過渡的象徵：從一種狀態走向另一種狀態——新工作、新城市、新階段。橋是否穩固、能不能走過去，映射著你對這次轉變的信心。站在橋中間猶豫，往往就是現實裡進退兩難的心情。",
+          ien:"A bridge symbolizes transition: moving from one state of life to another — a new job, city, or phase. Whether the bridge feels solid and crossable mirrors your confidence in the change. Hesitating mid-bridge often reflects a real feeling of being caught between two sides.",
+          src:["jung"] },
+        { id:"door", zh:"门", tw:"門", en:"Door",
+          synZh:["门","开门","关门","门锁","敲门","大门"], synTw:["門","開門","關門","門鎖","敲門","大門"],
+          synEn:["door","opening a door","locked door","gate"],
+          izh:"门代表机会、界限与选择：打开的门是新的可能，打不开或锁着的门则像被挡住的去路或不愿触碰的心事。弗洛姆在谈梦的象征语言时提醒，同一个意象的含义要看做梦人的处境——对你来说，这扇门通向哪里，只有你知道。",
+          itw:"門代表機會、界限與選擇：打開的門是新的可能，打不開或鎖著的門則像被擋住的去路或不願觸碰的心事。弗洛姆在談夢的象徵語言時提醒，同一個意象的含義要看做夢人的處境——對你來說，這扇門通向哪裡，只有你知道。",
+          ien:"Doors stand for opportunity, boundaries, and choice: an open door is a new possibility; a locked or stuck door suggests a blocked path or something you are not ready to face. Fromm cautioned that a symbol's meaning depends on the dreamer's situation — only you know where this door leads for you.",
+          src:["jung","fromm"] },
+        { id:"stairs", zh:"楼梯", tw:"樓梯", en:"Stairs",
+          synZh:["楼梯","台阶","爬楼梯","下楼梯","阶梯"], synTw:["樓梯","臺階","爬樓梯","下樓梯","階梯"],
+          synEn:["stairs","staircase","steps","climbing stairs"],
+          izh:"弗洛伊德把上楼梯列为他讨论过的典型意象之一，常与身体感受和节律相连。后世的解读更宽泛：上楼象征努力、晋升与接近目标，下楼则像回到内心深处或退回安全地带；楼梯陡不陡、累不累，往往就是现实处境的写照。",
+          itw:"弗洛伊德把上樓梯列為他討論過的典型意象之一，常與身體感受和節律相連。後世的解讀更寬泛：上樓象徵努力、晉升與接近目標，下樓則像回到內心深處或退回安全地帶；樓梯陡不陡、累不累，往往就是現實處境的寫照。",
+          ien:"Freud listed climbing stairs among the typical images he discussed, linking it to bodily rhythm and sensation. Later readings are broader: going up suggests effort, advancement, and approaching a goal; going down, a return to inner depths or safety. How steep and tiring the stairs feel often mirrors real circumstances.",
+          src:["freud"] },
+        { id:"mirror", zh:"镜子", tw:"鏡子", en:"Mirror",
+          synZh:["镜子","照镜子","镜中"], synTw:["鏡子","照鏡子","鏡中"],
+          synEn:["mirror","looking in the mirror"],
+          izh:"镜子关乎自我审视：梦里照镜子，常是内心在问「我现在是什么样子」。镜中的脸若陌生、变形或不像自己，可能对应身份上的困惑或不愿承认的变化。荣格学派把这类梦看作潜意识递来的一面镜子，邀请你诚实地看自己。",
+          itw:"鏡子關乎自我審視：夢裡照鏡子，常是內心在問「我現在是什麼樣子」。鏡中的臉若陌生、變形或不像自己，可能對應身份上的困惑或不願承認的變化。榮格學派把這類夢看作潛意識遞來的一面鏡子，邀請你誠實地看自己。",
+          ien:"Mirrors concern self-examination: looking into one in a dream often means the inner self is asking, “What do I look like now?” A strange, distorted, or unfamiliar face can point to identity confusion or a change you have not admitted. Jungian work treats such dreams as the unconscious handing you a mirror.",
+          src:["jung"] },
+        { id:"stranger", zh:"陌生人", tw:"陌生人", en:"Stranger",
+          synZh:["陌生人","不认识的人","陌生男人","陌生女人","陌生面孔"], synTw:["陌生人","不認識的人","陌生男人","陌生女人","陌生面孔"],
+          synEn:["stranger","unknown person","unfamiliar face","a man I don't know","a woman I don't know"],
+          izh:"荣格提出过一个影响深远的看法：梦里的人物常常是我们自己的一部分。陌生人尤其如此——那个神秘、危险或亲切的陌生人，可能是你尚未认识的性格侧面。对方的性别、年龄和给你的感觉，都是线索。",
+          itw:"榮格提出過一個影響深遠的看法：夢裡的人物常常是我們自己的一部分。陌生人尤其如此——那個神秘、危險或親切的陌生人，可能是你尚未認識的性格側面。對方的性別、年齡和給你的感覺，都是線索。",
+          ien:"Jung proposed an influential idea: figures in dreams are often parts of ourselves. This is especially true of strangers — the mysterious, threatening, or kind stranger may be a side of your character you have not yet met. Their age, manner, and the feeling they leave you with are all clues.",
+          src:["jung"] },
+        { id:"baby", zh:"婴儿", tw:"嬰兒", en:"Baby",
+          synZh:["婴儿","宝宝","小孩出生","新生儿","抱孩子"], synTw:["嬰兒","寶寶","小孩出生","新生兒","抱孩子"],
+          synEn:["baby","infant","newborn","holding a baby"],
+          izh:"婴儿常象征「新开始」：一个刚萌芽的计划、关系或想法，需要小心照料；不一定与真实的生育有关。荣格学派把孩子意象看作新生的自我与可能性。若梦里婴儿无人照看，也可能在提醒你：某个刚开始的东西被忽略了。",
+          itw:"嬰兒常象徵「新開始」：一個剛萌芽的計劃、關係或想法，需要小心照料；不一定與真實的生育有關。榮格學派把孩子意象看作新生的自我與可能性。若夢裡嬰兒無人照看，也可能在提醒你：某個剛開始的東西被忽略了。",
+          ien:"A baby often symbolizes a new beginning — a plan, relationship, or idea just coming into being that needs care; it need not relate to actual childbearing. Jungian writers see the child image as the newborn self and its possibilities. An unattended baby in a dream may be flagging something new that is being neglected.",
+          src:["jung","freud"] },
+        { id:"wedding", zh:"结婚", tw:"結婚", en:"Wedding",
+          synZh:["结婚","婚礼","嫁人","娶","新娘","新郎"], synTw:["結婚","婚禮","嫁人","娶","新娘","新郎"],
+          synEn:["wedding","getting married","bride","groom","marriage ceremony"],
+          izh:"婚礼梦不必然关乎真实婚姻。荣格学派常把它读作内在的「结合」：性格中相对的两面正在整合，或生活两个领域即将合并。弗洛伊德则会先问它与白天的愿望、担忧有何关联。梦里的情绪——喜悦还是被迫——比场面本身更说明问题。",
+          itw:"婚禮夢不必然關乎真實婚姻。榮格學派常把它讀作內在的「結合」：性格中相對的兩面正在整合，或生活兩個領域即將合併。弗洛伊德則會先問它與白天的願望、擔憂有何關聯。夢裡的情緒——喜悅還是被迫——比場面本身更說明問題。",
+          ien:"Wedding dreams are not necessarily about real marriage. Jungian reading often treats them as inner union: opposite sides of the personality integrating, or two areas of life merging. Freud would first ask how the dream connects to waking wishes and worries. The feeling in the dream — joy or reluctance — says more than the ceremony itself.",
+          src:["jung","freud"] },
+        { id:"money", zh:"钱", tw:"錢", en:"Money",
+          synZh:["钱","捡钱","丢钱","金钱","钱包","钞票"], synTw:["錢","撿錢","丟錢","金錢","錢包","鈔票"],
+          synEn:["money","wallet","cash","found money","lost money"],
+          izh:"弗洛伊德在《梦的解析》中专门讨论过钱在梦中的象征置换，认为它常与价值、自尊和交换有关。后世解读延续了这条线：捡钱像意外获得的肯定，丢钱则多对应价值感或安全感的动摇。数额大小不如梦里的心情重要。",
+          itw:"弗洛伊德在《夢的解析》中專門討論過錢在夢中的象徵置換，認為它常與價值、自尊和交換有關。後世解讀延續了這條線：撿錢像意外獲得的肯定，丟錢則多對應價值感或安全感的動搖。數額大小不如夢裡的心情重要。",
+          ien:"Freud discussed money in The Interpretation of Dreams as a symbol bound up with value, esteem, and exchange. Later readings follow this line: finding money feels like unexpected affirmation, while losing it often tracks a shaken sense of worth or security. The emotion in the dream matters more than the amount.",
+          src:["freud"] },
+        { id:"train", zh:"火车", tw:"火車", en:"Train",
+          synZh:["火车","列车","站台","赶火车","坐火车"], synTw:["火車","列車","站臺","趕火車","坐火車"],
+          synEn:["train","railway station","platform","catching a train"],
+          izh:"弗洛伊德提到过「错过火车」一类梦：明明赶上了又错过，常出现在对机会、离别或人生进程的焦虑里。火车沿着固定轨道行驶，也常被读作「既定的人生路线」——梦里是顺利乘车还是拼命追赶，映照着你对这条路线的态度。",
+          itw:"弗洛伊德提到過「錯過火車」一類夢：明明趕上了又錯過，常出現在對機會、離別或人生進程的焦慮裡。火車沿著固定軌道行駛，也常被讀作「既定的人生路線」——夢裡是順利乘車還是拼命追趕，映照著你對這條路線的態度。",
+          ien:"Freud noted dreams of missing a train — nearly catching it, then losing it — which tend to appear amid anxiety about opportunities, departures, or the course of one's life. A train also runs on fixed tracks, so it is often read as a predetermined life route; riding calmly versus chasing it reflects your attitude toward that route.",
+          src:["freud"] },
+        { id:"school", zh:"学校", tw:"學校", en:"School",
+          synZh:["学校","教室","上课","校园","老师","同学"], synTw:["學校","教室","上課","校園","老師","同學"],
+          synEn:["school","classroom","teacher","classmates","campus"],
+          izh:"学校梦常把成年人拉回「被评价、被要求」的旧情境：教室、老师和同学象征规则与同侪压力。荣格学派也会把学校看作心灵仍在学习的提醒。若梦里回到的是某所具体的学校，不妨想想那段时光里未完成的感受。",
+          itw:"學校夢常把成年人拉回「被評價、被要求」的舊情境：教室、老師和同學象徵規則與同儕壓力。榮格學派也會把學校看作心靈仍在學習的提醒。若夢裡回到的是某所具體的學校，不妨想想那段時光裡未完成的感受。",
+          ien:"School dreams pull adults back into the old situation of being judged and required to perform: classrooms, teachers, and classmates stand for rules and peer pressure. Jungian reading may also see school as a reminder that the psyche is still learning. If it is a specific school from your past, unfinished feelings from that time may be worth revisiting.",
+          src:["freud","jung"] },
+        { id:"dog", zh:"狗", tw:"狗", en:"Dog",
+          synZh:["狗","小狗","狗狗","犬"], synTw:["狗","小狗","狗狗","犬"],
+          synEn:["dog","puppy","dogs"],
+          izh:"狗常象征忠诚、本能与陪伴。梦里的狗是亲近还是凶猛，对应着你与自己本能、或与身边亲近关系的状态。弗洛姆在谈象征语言时提醒，动物的含义离不开做梦人自己的经历——养过狗的人，梦里的狗自有其私人含义。",
+          itw:"狗常象徵忠誠、本能與陪伴。夢裡的狗是親近還是兇猛，對應著你與自己本能、或與身邊親近關係的狀態。弗洛姆在談象徵語言時提醒，動物的含義離不開做夢人自己的經歷——養過狗的人，夢裡的狗自有其私人含義。",
+          ien:"Dogs commonly symbolize loyalty, instinct, and companionship. Whether the dream dog is friendly or aggressive reflects your relationship with your own instincts or with close bonds in your life. Fromm noted that animal symbols depend on the dreamer's experience — if you have kept dogs, your dream dog carries a private meaning of its own.",
+          src:["jung","fromm"] },
+        { id:"cat", zh:"猫", tw:"貓", en:"Cat",
+          synZh:["猫","小猫","猫咪"], synTw:["貓","小貓","貓咪"],
+          synEn:["cat","kitten","cats"],
+          izh:"猫常被联系到独立、直觉与难以驯服的一面：它亲近人，却始终保留自己的节奏。荣格学派有时把猫读作内在中自主、敏感的部分。梦里的猫是蹭你、躲你还是抓你，往往对应着你最近与「亲密和距离」的相处状态。",
+          itw:"貓常被聯繫到獨立、直覺與難以馴服的一面：它親近人，卻始終保留自己的節奏。榮格學派有時把貓讀作內在中自主、敏感的部分。夢裡的貓是蹭你、躲你還是抓你，往往對應著你最近與「親密和距離」的相處狀態。",
+          ien:"Cats are linked with independence, intuition, and an untamable streak: affectionate, yet always keeping their own rhythm. Jungian writers sometimes read the cat as the autonomous, sensitive part of the self. Whether the dream cat nuzzles, avoids, or scratches you often mirrors how intimacy and distance are playing out in your life.",
+          src:["jung"] },
+        { id:"bird", zh:"鸟", tw:"鳥", en:"Bird",
+          synZh:["鸟","飞鸟","小鸟","鸟儿","翅膀"], synTw:["鳥","飛鳥","小鳥","鳥兒","翅膀"],
+          synEn:["bird","birds","wings","flying bird"],
+          izh:"鸟与飞翔相连，象征超越、消息与精神层面的自由。笼中的鸟常对应受困的感受，展翅的鸟则像压抑后的释放。荣格学派也把鸟看作灵魂或念头的使者——梦里鸟飞向哪里，值得留意。",
+          itw:"鳥與飛翔相連，象徵超越、消息與精神層面的自由。籠中的鳥常對應受困的感受，展翅的鳥則像壓抑後的釋放。榮格學派也把鳥看作靈魂或念頭的使者——夢裡鳥飛向哪裡，值得留意。",
+          ien:"Birds belong with flight: transcendence, messages, and spiritual freedom. A caged bird matches a feeling of being trapped; a bird taking off suggests release after restraint. Jungian writers also treat birds as messengers of the soul or of a thought — where the bird flies in the dream is worth noticing.",
+          src:["jung","fromm"] },
+        { id:"fish", zh:"鱼", tw:"魚", en:"Fish",
+          synZh:["鱼","金鱼","钓鱼","鱼儿"], synTw:["魚","金魚","釣魚","魚兒"],
+          synEn:["fish","goldfish","fishing"],
+          izh:"鱼生活在水里——潜意识的深处。荣格学派常把鱼读作从潜意识浮上来的内容：灵感、被忽略的感受、尚未成形的想法。抓到鱼像有所领悟，鱼从手中滑走，则像某个念头还没抓住就消失了。",
+          itw:"魚生活在水裡——潛意識的深處。榮格學派常把魚讀作從潛意識浮上來的內容：靈感、被忽略的感受、尚未成形的想法。抓到魚像有所領悟，魚從手中滑走，則像某個念頭還沒抓住就消失了。",
+          ien:"Fish live in water — the depths of the unconscious. Jungian reading treats fish as contents rising from below: an inspiration, a neglected feeling, an idea not yet formed. Catching a fish feels like gaining an insight; a fish slipping away is like a thought lost before it could be grasped.",
+          src:["jung"] },
+        { id:"tree", zh:"树", tw:"樹", en:"Tree",
+          synZh:["树","大树","树木","树叶","种树"], synTw:["樹","大樹","樹木","樹葉","種樹"],
+          synEn:["tree","trees","leaves","planting a tree"],
+          izh:"树是成长与生命力的古老象征：根扎在潜意识的土壤里，枝叶伸向意识的光。荣格把树看作自我成长的图象。树的荣枯、是否结果，常与做梦人当下的生命状态呼应；老树还可能连着家族与根源感。",
+          itw:"樹是成長與生命力的古老象徵：根紮在潛意識的土壤裡，枝葉伸向意識的光。榮格把樹看作自我成長的圖象。樹的榮枯、是否結果，常與做夢人當下的生命狀態呼應；老樹還可能連著家族與根源感。",
+          ien:"The tree is an ancient symbol of growth and vitality: roots in the soil of the unconscious, branches reaching toward the light of consciousness. Jung treated the tree as an image of the growing self. Whether it flourishes or withers often echoes the dreamer's current state of life; an old tree may also connect to family and roots.",
+          src:["jung"] },
+        { id:"flowers", zh:"花", tw:"花", en:"Flowers",
+          synZh:["花","花朵","开花","花园","玫瑰"], synTw:["花","花朵","開花","花園","玫瑰"],
+          synEn:["flower","flowers","blooming","garden","rose"],
+          izh:"弗洛伊德在《梦的解析》中以花为例讨论过梦的象征，认为花常承载着与美、情感和身体有关的联想。后来的解读多把开花读作情感的展开与短暂易逝的美好；收到花、种花还是看花凋谢，分别对应着被爱、耕耘与失去的不同心境。",
+          itw:"弗洛伊德在《夢的解析》中以花為例討論過夢的象徵，認為花常承載著與美、情感和身體有關的聯想。後來的解讀多把開花讀作情感的展開與短暫易逝的美好；收到花、種花還是看花凋謝，分別對應著被愛、耕耘與失去的不同心境。",
+          ien:"Freud used flowers in The Interpretation of Dreams as an example of dream symbolism, tying them to associations of beauty, feeling, and the body. Later readings often take blooming as emotion unfolding — and beauty that does not last. Receiving, planting, or watching flowers wither point to being loved, tending something, or facing loss.",
+          src:["freud"] },
+        { id:"key", zh:"钥匙", tw:"鑰匙", en:"Key",
+          synZh:["钥匙","钥匙孔","开锁","配钥匙"], synTw:["鑰匙","鑰匙孔","開鎖","配鑰匙"],
+          synEn:["key","keyhole","unlocking","lock and key"],
+          izh:"钥匙是弗洛伊德讨论过的典型象征物之一，与「打开」和「进入」相连：找到钥匙像找到了解决问题的办法，丢钥匙则对应无力感或错失。也常被读作秘密与权限——谁在梦里拿着钥匙，谁就掌握着通道。",
+          itw:"鑰匙是弗洛伊德討論過的典型象徵物之一，與「打開」和「進入」相連：找到鑰匙像找到了解決問題的辦法，丟鑰匙則對應無力感或錯失。也常被讀作秘密與權限——誰在夢裡拿著鑰匙，誰就掌握著通道。",
+          ien:"The key is among the typical symbols Freud discussed, bound up with opening and entry: finding a key feels like finding the solution to a problem, while losing one matches helplessness or a missed chance. It is also read as secrecy and access — whoever holds the key in the dream controls the passage.",
+          src:["freud"] },
+        { id:"shadow", zh:"影子", tw:"影子", en:"Shadow",
+          synZh:["影子","阴影","黑影","影子人"], synTw:["影子","陰影","黑影","影子人"],
+          synEn:["shadow","dark figure","silhouette"],
+          izh:"「阴影」是荣格最核心的概念之一：我们不愿承认、压进潜意识的性格侧面。梦里若出现跟随、注视你的黑影或影子般的人，荣格学派会建议不要只害怕——它可能是被你拒绝的那部分自己，正等着被看见和整合。",
+          itw:"「陰影」是榮格最核心的概念之一：我們不願承認、壓進潛意識的性格側面。夢裡若出現跟隨、注視你的黑影或影子般的人，榮格學派會建議不要只害怕——它可能是被你拒絕的那部分自己，正等著被看見和整合。",
+          ien:"The Shadow is one of Jung's core concepts: the sides of our character we refuse to acknowledge and push into the unconscious. If a dark figure follows or watches you in a dream, Jungian work suggests not only fearing it — it may be a rejected part of yourself waiting to be seen and integrated.",
+          src:["jung"] },
+        { id:"moon", zh:"月亮", tw:"月亮", en:"Moon",
+          synZh:["月亮","月光","满月","月夜","赏月"], synTw:["月亮","月光","滿月","月夜","賞月"],
+          synEn:["moon","moonlight","full moon","moonlit"],
+          izh:"荣格把月亮与潜意识、直觉和周期变化相连：月有阴晴圆缺，常对应情绪的潮起潮落。梦里的月亮是明亮还是被云遮住，往往映照着你当时只能凭直觉去感受、还没看清的事情。",
+          itw:"榮格把月亮與潛意識、直覺和週期變化相連：月有陰晴圓缺，常對應情緒的潮起潮落。夢裡的月亮是明亮還是被雲遮住，往往映照著你當時只能憑直覺去感受、還沒看清的事情。",
+          ien:"Jung linked the moon with the unconscious, intuition, and cycles: its waxing and waning mirror the tides of feeling. Whether the dream moon shines clearly or hides behind cloud often reflects something you can currently only sense by intuition, not yet see plainly.",
+          src:["jung"] },
+        { id:"sun", zh:"太阳", tw:"太陽", en:"Sun",
+          synZh:["太阳","阳光","日出","日落","晒太阳"], synTw:["太陽","陽光","日出","日落","曬太陽"],
+          synEn:["sun","sunlight","sunrise","sunset"],
+          izh:"太阳象征意识、生命力与清晰。荣格学派常把日出读作新的觉察或阶段的开始；刺眼灼热的太阳，也可能提示某种压力正无处躲藏。日落则多与一件事的收尾、放下相连。",
+          itw:"太陽象徵意識、生命力與清晰。榮格學派常把日出讀作新的覺察或階段的開始；刺眼灼熱的太陽，也可能提示某種壓力正無處躲藏。日落則多與一件事的收尾、放下相連。",
+          ien:"The sun symbolizes consciousness, vitality, and clarity. Jungian reading often takes sunrise as new awareness or the start of a phase; a glaring, scorching sun can point to pressure there is no hiding from. Sunset more often belongs with endings and letting go.",
+          src:["jung"] },
+        { id:"stars", zh:"星星", tw:"星星", en:"Stars",
+          synZh:["星星","星空","流星","星辰","银河"], synTw:["星星","星空","流星","星辰","銀河"],
+          synEn:["star","stars","starry sky","shooting star","milky way"],
+          izh:"星星常被读作指引与希望：在黑暗里辨认方向。荣格提到过星辰与命运感的古老联系；弗洛姆则提醒，象征要结合做梦人的处境——对你来说，那颗星更像近在心里的愿望，还是遥不可及的目标？",
+          itw:"星星常被讀作指引與希望：在黑暗裡辨認方向。榮格提到過星辰與命運感的古老聯繫；弗洛姆則提醒，象徵要結合做夢人的處境——對你來說，那顆星更像近在心裡的願望，還是遙不可及的目標？",
+          ien:"Stars are often read as guidance and hope — a way to find direction in the dark. Jung noted the ancient link between stars and a sense of fate; Fromm would add that the meaning depends on the dreamer: is that star a wish close to your heart, or a goal that feels out of reach?",
+          src:["jung","fromm"] },
+        { id:"storm", zh:"暴风雨", tw:"暴風雨", en:"Storm",
+          synZh:["暴风雨","台风","狂风","风暴","龙卷风","飓风"], synTw:["暴風雨","颱風","狂風","風暴","龍捲風","颶風"],
+          synEn:["storm","hurricane","tornado","tempest","typhoon"],
+          izh:"暴风雨象征失控的外部力量，或正在爆发的情绪冲突。荣格学派常把梦里的天气看作心境的放大：风雨多急，内心的动荡往往也到了顶点。风暴过后若出现平静，常被读作冲突将要过去的信号。",
+          itw:"暴風雨象徵失控的外部力量，或正在爆發的情緒衝突。榮格學派常把夢裡的天氣看作心境的放大：風雨多急，內心的動盪往往也到了頂點。風暴過後若出現平靜，常被讀作衝突將要過去的信號。",
+          ien:"A storm symbolizes forces beyond control, or an emotional conflict breaking loose. Jungian writers often treat dream weather as the mood magnified: the fiercer the storm, the greater the inner turbulence. Calm after the storm is commonly read as a sign the conflict is passing.",
+          src:["jung"] },
+        { id:"snow", zh:"雪", tw:"雪", en:"Snow",
+          synZh:["雪","下雪","雪地","积雪","雪山"], synTw:["雪","下雪","雪地","積雪","雪山"],
+          synEn:["snow","snowing","snowy","snowfield"],
+          izh:"雪常与冷、静和覆盖相连：纯白安静，也可能意味着情感的冻结或被压住没说的话。荣格学派会留意雪是初落的洁净还是化不开的严寒——前者像净化，后者更像在提醒你，某段关系或某块心境正在变冷。",
+          itw:"雪常與冷、靜和覆蓋相連：純白安靜，也可能意味著情感的凍結或被壓住沒說的話。榮格學派會留意雪是初落的潔淨還是化不開的嚴寒——前者像淨化，後者更像在提醒你，某段關係或某塊心境正在變冷。",
+          ien:"Snow is linked with cold, quiet, and covering over: pure and still, but it can also mean frozen feelings or words held back. Jungian reading notices whether the snow is fresh and cleansing or a cold that never melts — the latter may be flagging a relationship, or a part of your inner life, growing cold.",
+          src:["jung"] },
+        { id:"earthquake", zh:"地震", tw:"地震", en:"Earthquake",
+          synZh:["地震","地动","地面裂开","地裂"], synTw:["地震","地動","地面裂開","地裂"],
+          synEn:["earthquake","ground shaking","quake","ground cracking"],
+          izh:"地震象征根基的动摇：一直以为稳固的东西——工作、关系、信念——突然晃动起来。荣格学派把这类梦看作旧结构松动的信号，未必是灾难，也可能是重建的开始。梦里你身处哪里、有没有受伤，是重要的线索。",
+          itw:"地震象徵根基的動搖：一直以為穩固的東西——工作、關係、信念——突然晃動起來。榮格學派把這類夢看作舊結構鬆動的信號，未必是災難，也可能是重建的開始。夢裡你身處哪裡、有沒有受傷，是重要的線索。",
+          ien:"An earthquake symbolizes shaken foundations: something long assumed solid — work, a relationship, a belief — suddenly moves. Jungian reading treats it as a sign that an old structure is loosening; not necessarily disaster, it may be the start of rebuilding. Where you are in the dream, and whether you are hurt, are key clues.",
+          src:["jung"] },
+        { id:"maze", zh:"迷宫", tw:"迷宮", en:"Maze",
+          synZh:["迷宫","走不出去","绕圈子","找不到出口"], synTw:["迷宮","走不出去","繞圈子","找不到出口"],
+          synEn:["maze","labyrinth","can't find the exit","no way out","going in circles"],
+          izh:"迷宫是荣格学派常谈的意象：象征寻找自我的迂回路途，在弯路里一层层接近中心。找不到出口的焦灼，多对应现实里反复打转的问题；若梦里并不慌张，也许潜意识正在这段绕路里慢慢探索。",
+          itw:"迷宮是榮格學派常談的意象：象徵尋找自我的迂迴路途，在彎路里一層層接近中心。找不到出口的焦灼，多對應現實裡反覆打轉的問題；若夢裡並不慌張，也許潛意識正在這段繞路里慢慢探索。",
+          ien:"The maze is a much-discussed Jungian image: the winding path of finding oneself, approaching the center layer by layer. The frustration of finding no exit usually mirrors a real problem you keep circling; if the dream feels calm, the unconscious may simply be exploring at its own pace.",
+          src:["jung"] },
+        { id:"elevator", zh:"电梯", tw:"電梯", en:"Elevator",
+          synZh:["电梯","坐电梯","电梯下坠","升降梯"], synTw:["電梯","坐電梯","電梯下墜","升降梯"],
+          synEn:["elevator","lift","riding an elevator","elevator falling"],
+          izh:"电梯象征状态的快速升降：情绪、处境或地位忽然上行或下坠，自己却使不上力。电梯失控下坠常与失控感相连；停在不对的楼层，则像现实里「到了不是要去的地方」。留意梦里你想去几楼、电梯把你带去了哪里。",
+          itw:"電梯象徵狀態的快速升降：情緒、處境或地位忽然上行或下墜，自己卻使不上力。電梯失控下墜常與失控感相連；停在不對的樓層，則像現實裡「到了不是要去的地方」。留意夢裡你想去幾樓、電梯把你帶去了哪裡。",
+          ien:"An elevator symbolizes rapid rises and drops in state — mood, circumstance, or status moving up or down while you can do nothing but ride. A falling elevator tracks a feeling of lost control; stopping at the wrong floor mirrors arriving somewhere you didn't intend. Notice which floor you wanted, and where it took you.",
+          src:["jung"] },
+        { id:"car", zh:"汽车", tw:"汽車", en:"Car",
+          synZh:["汽车","开车","坐车","车子","驾车"], synTw:["汽車","開車","坐車","車子","駕車"],
+          synEn:["car","driving","driving a car","vehicle","in a car"],
+          izh:"荣格学派常把汽车读作自我的载体：你如何驾驶，映射着你如何掌控自己的生活方向。开车的是你还是别人、车是否失控、目的地清不清楚，都是线索。刹车失灵一类的梦，多出现在觉得生活停不下来的时候。",
+          itw:"榮格學派常把汽車讀作自我的載體：你如何駕駛，映射著你如何掌控自己的生活方向。開車的是你還是別人、車是否失控、目的地清不清楚，都是線索。剎車失靈一類的夢，多出現在覺得生活停不下來的時候。",
+          ien:"Jungian writers often read the car as the vehicle of the self: how you drive mirrors how you steer your life. Who is driving, whether the car is out of control, and how clear the destination is are all clues. Dreams of failed brakes tend to appear when life feels impossible to slow down.",
+          src:["jung"] },
+        { id:"airplane", zh:"飞机", tw:"飛機", en:"Airplane",
+          synZh:["飞机","坐飞机","航班","起飞","降落","机场"], synTw:["飛機","坐飛機","航班","起飛","降落","機場"],
+          synEn:["airplane","plane","flight","taking off","landing","airport"],
+          izh:"飞机与飞翔相连，但多了一层「计划与航程」的意味：长远的目标、即将开始的旅程或人生阶段。起飞顺利常对应信心；延误、颠簸或赶不上飞机，则多与对计划落空的担忧相连。",
+          itw:"飛機與飛翔相連，但多了一層「計劃與航程」的意味：長遠的目標、即將開始的旅程或人生階段。起飛順利常對應信心；延誤、顛簸或趕不上飛機，則多與對計劃落空的擔憂相連。",
+          ien:"The airplane belongs with flying but adds a sense of itinerary: long-term goals, a journey about to begin, a new phase of life. A smooth takeoff matches confidence; delays, turbulence, or a missed flight usually echo worries that a plan will fall through.",
+          src:["jung"] },
+        { id:"ship", zh:"船", tw:"船", en:"Ship",
+          synZh:["船","轮船","坐船","帆船","船上","渡船"], synTw:["船","輪船","坐船","帆船","船上","渡船"],
+          synEn:["ship","boat","sailing","ferry","on a boat"],
+          izh:"船航行在水上——在荣格的象征里，水是潜意识，船则是载着意识渡过情绪之海的工具。船是否平稳、同船的人是谁，映射着你正与谁一起经历一段情绪旅程。弗洛伊德也讨论过船一类容器意象在梦中的象征置换。",
+          itw:"船航行在水上——在榮格的象徵裡，水是潛意識，船則是載著意識渡過情緒之海的工具。船是否平穩、同船的人是誰，映射著你正與誰一起經歷一段情緒旅程。弗洛伊德也討論過船一類容器意象在夢中的象徵置換。",
+          ien:"A ship travels on water — in Jung's symbolism, water is the unconscious and the ship the vessel that carries consciousness across the sea of feeling. How steady the ship is, and who is aboard with you, mirrors an emotional journey you are making with others. Freud also discussed vessel-like images such as ships among dream symbols.",
+          src:["jung","freud"] },
+        { id:"ghost", zh:"鬼魂", tw:"鬼魂", en:"Ghost",
+          synZh:["鬼","鬼魂","幽灵","亡魂","闹鬼"], synTw:["鬼","鬼魂","幽靈","亡魂","鬧鬼"],
+          synEn:["ghost","spirit","phantom","haunted"],
+          izh:"梦里的鬼魂常是「未完结之事」的化身：没说出口的话、没好好告别的人、放不下的记忆。荣格学派会把鬼魂看作潜意识里仍在活动的旧内容。与其害怕，不如留意：它像谁？它想让你想起什么？",
+          itw:"夢裡的鬼魂常是「未完結之事」的化身：沒說出口的話、沒好好告別的人、放不下的記憶。榮格學派會把鬼魂看作潛意識裡仍在活動的舊內容。與其害怕，不如留意：它像誰？它想讓你想起什麼？",
+          ien:"Dream ghosts are often the shape of unfinished business: words never said, a goodbye never made, a memory that won't settle. Jungian work treats them as old contents still active in the unconscious. Rather than only fearing the ghost, notice who it resembles and what it wants you to remember.",
+          src:["jung"] },
+        { id:"pregnancy", zh:"怀孕", tw:"懷孕", en:"Pregnancy",
+          synZh:["怀孕","孕妇","怀了孩子","妊娠"], synTw:["懷孕","孕婦","懷了孩子","妊娠"],
+          synEn:["pregnant","pregnancy","expecting a baby"],
+          izh:"怀孕常象征某种东西正在孕育：一个计划、想法或新的自我，还没成形，需要时间慢慢长。荣格学派把它读作潜意识里的新内容正在生长，不一定与真实生育有关。梦里的心情——期待还是焦虑——往往就是你对这件「正在发生的变化」的态度。",
+          itw:"懷孕常象徵某種東西正在孕育：一個計劃、想法或新的自我，還沒成形，需要時間慢慢長。榮格學派把它讀作潛意識裡的新內容正在生長，不一定與真實生育有關。夢裡的心情——期待還是焦慮——往往就是你對這件「正在發生的變化」的態度。",
+          ien:"Pregnancy often symbolizes something gestating: a plan, an idea, or a new self not yet formed, needing time to grow. Jungian reading takes it as new content developing in the unconscious — not necessarily about actual childbearing. The dream's mood, anticipation or anxiety, usually matches your attitude toward the change under way.",
+          src:["jung"] },
+        { id:"eating", zh:"吃东西", tw:"吃東西", en:"Eating",
+          synZh:["吃东西","吃饭","食物","宴席","大餐"], synTw:["吃東西","吃飯","食物","宴席","大餐"],
+          synEn:["eating","food","meal","feast","dinner","breakfast"],
+          izh:"弗洛伊德把吃与最原始的欲望和满足相连。后世的解读更宽泛：吃东西象征吸收与滋养——你在吃什么、和谁一起吃、食物是否可口，对应着你近来在生活与关系里「被喂养」的感受。吃不下或食物变质，则可能提示某种不适正在心里发酵。",
+          itw:"弗洛伊德把吃與最原始的慾望和滿足相連。後世的解讀更寬泛：吃東西象徵吸收與滋養——你在吃什麼、和誰一起吃、食物是否可口，對應著你近來在生活與關係裡「被餵養」的感受。吃不下或食物變質，則可能提示某種不適正在心裡發酵。",
+          ien:"Freud tied eating to the most basic wishes and satisfactions. Later readings are broader: eating symbolizes taking in nourishment — what you eat, who you eat with, and whether it tastes good mirror how fed you feel by life and relationships lately. Being unable to eat, or food gone bad, may point to an unease quietly growing.",
+          src:["freud"] },
+        { id:"blood", zh:"血", tw:"血", en:"Blood",
+          synZh:["血","流血","出血","血迹"], synTw:["血","流血","出血","血跡"],
+          synEn:["blood","bleeding","bloody"],
+          izh:"血是生命力的古老象征：流血常被读作精力或情感的损耗，血的多少则像情绪的强度。弗洛姆提醒，象征不能脱离做梦人本人——对有些人，血连着伤害与恐惧；对另一些人，它也连着亲情与血脉的纽带。",
+          itw:"血是生命力的古老象徵：流血常被讀作精力或情感的損耗，血的多少則像情緒的強度。弗洛姆提醒，象徵不能脫離做夢人本人——對有些人，血連著傷害與恐懼；對另一些人，它也連著親情與血脈的紐帶。",
+          ien:"Blood is an ancient symbol of life force: bleeding is often read as a draining of energy or feeling, its amount matching the emotion's intensity. Fromm cautioned that a symbol cannot be separated from the dreamer — for some, blood means injury and fear; for others it is kinship and the bond of blood itself.",
+          src:["fromm","jung"] },
+        { id:"forest", zh:"森林", tw:"森林", en:"Forest",
+          synZh:["森林","树林","林子","丛林"], synTw:["森林","樹林","林子","叢林"],
+          synEn:["forest","woods","jungle","grove"],
+          izh:"森林是潜意识的经典图景：茂密、幽深、藏着未知。荣格学派把走进森林读作走进自己不熟悉的内在领域，迷路或遇见野兽都不必只往坏处想——那往往是探索的必经之路。林间空地与透进来的光，常是转机的信号。",
+          itw:"森林是潛意識的經典圖景：茂密、幽深、藏著未知。榮格學派把走進森林讀作走進自己不熟悉的內在領域，迷路或遇見野獸都不必只往壞處想——那往往是探索的必經之路。林間空地與透進來的光，常是轉機的信號。",
+          ien:"The forest is a classic picture of the unconscious: dense, deep, and hiding the unknown. Jungian reading treats entering a forest as entering unfamiliar inner territory; getting lost or meeting a wild animal need not be ominous — it is often simply the way exploration goes. A clearing, or light breaking through, commonly signals a turning point.",
+          src:["jung"] },
+        { id:"mountain", zh:"山", tw:"山", en:"Mountain",
+          synZh:["山","高山","爬山","登山","山顶","山峰"], synTw:["山","高山","爬山","登山","山頂","山峰"],
+          synEn:["mountain","climbing a mountain","summit","peak","hill"],
+          izh:"山象征目标、阻碍与超越：爬山是朝着某个高处努力，站上山顶的视野则像看清全局的时刻。荣格把山也看作自我实现之路的图象。山是陡是缓、你爬到了哪里，往往就是你对当前目标的真实体感。",
+          itw:"山象徵目標、阻礙與超越：爬山是朝著某個高處努力，站上山頂的視野則像看清全局的時刻。榮格把山也看作自我實現之路的圖象。山是陡是緩、你爬到了哪裡，往往就是你對當前目標的真實體感。",
+          ien:"A mountain symbolizes goals, obstacles, and rising above: climbing is effort toward a height, and the view from the summit is the moment of seeing the whole picture. Jung also treated the mountain as an image of the path toward self-realization. How steep it feels, and how far you get, usually match your real sense of the goal at hand.",
+          src:["jung"] },
+        { id:"cave", zh:"洞穴", tw:"洞穴", en:"Cave",
+          synZh:["洞穴","山洞","洞里","地洞"], synTw:["洞穴","山洞","洞裡","地洞"],
+          synEn:["cave","cavern","hole in the ground"],
+          izh:"洞穴象征内心深处与庇护：既是躲藏的地方，也是藏着未知的地方。弗洛伊德讨论过洞穴一类意象的身体联想；荣格学派更看重它作为潜意识入口的一面——走进洞穴，常是开始正视内心课题的信号。",
+          itw:"洞穴象徵內心深處與庇護：既是躲藏的地方，也是藏著未知的地方。弗洛伊德討論過洞穴一類意象的身體聯想；榮格學派更看重它作為潛意識入口的一面——走進洞穴，常是開始正視內心課題的信號。",
+          ien:"A cave symbolizes both inner depths and shelter: a place to hide, and a place where unknown things are kept. Freud discussed bodily associations of cave-like images; Jungian work emphasizes the cave as an entrance to the unconscious — walking into one often signals a readiness to face an inner question.",
+          src:["freud","jung"] },
+        { id:"rainbow", zh:"彩虹", tw:"彩虹", en:"Rainbow",
+          synZh:["彩虹","虹"], synTw:["彩虹","虹"],
+          synEn:["rainbow"],
+          izh:"彩虹常被读作风雨之后的和解与希望：在两种对立的状态之间架起一座桥。荣格学派会把这类「连接两端」的意象看作整合的象征。若彩虹出现在某件难事之后，不妨把它当作潜意识递来的一个肯定。",
+          itw:"彩虹常被讀作風雨之後的和解與希望：在兩種對立的狀態之間架起一座橋。榮格學派會把這類「連接兩端」的意象看作整合的象徵。若彩虹出現在某件難事之後，不妨把它當作潛意識遞來的一個肯定。",
+          ien:"A rainbow is commonly read as reconciliation and hope after the storm: a bridge thrown between two opposing states. Jungian writers treat such joining images as symbols of integration. If a rainbow follows something hard in the dream, it can be taken as a quiet affirmation from the unconscious.",
+          src:["jung"] },
+        { id:"letter", zh:"信件", tw:"信件", en:"Letter",
+          synZh:["信件","来信","写信","信封","收到信"], synTw:["信件","來信","寫信","信封","收到信"],
+          synEn:["letter","envelope","writing a letter","received a letter","mail"],
+          izh:"信象征来自远方、或来自内心的消息：没拆开的信像悬而未决的事，写信则像有话想说、还没说出口。弗洛伊德常提到，白天的真实事件会直接成为梦的素材；比信的内容更值得留意的是那种「有消息要来」的期待或不安。",
+          itw:"信象徵來自遠方、或來自內心的消息：沒拆開的信像懸而未決的事，寫信則像有話想說、還沒說出口。弗洛伊德常提到，白天的真實事件會直接成為夢的素材；比信的內容更值得留意的是那種「有消息要來」的期待或不安。",
+          ien:"A letter symbolizes a message from far away — or from within: an unopened letter is a matter left hanging, while writing one suggests words you want to say but haven't. Freud often noted that the day's real events feed directly into dreams; the feeling of a message coming — anticipation or unease — may matter more than the letter's contents.",
+          src:["freud"] }
+      ];
+      var DICT_BY_ZH = {};
+      DICT.forEach(function (d) { DICT_BY_ZH[d.zh] = d; });
+
+      /* ================= state ================= */
+      var LS_KEY = "dreamjournal.v1";
+      var LS_LANG = "dreamjournal.lang";
+      var LS_HINT = "dreamjournal.hintDismissed";
+      var state = { dreams: {}, customColors: [] };
+      try {
+        var raw = localStorage.getItem(LS_KEY);
+        if (raw) { var p = JSON.parse(raw); if (p && p.dreams) state = p; }
+      } catch (e) {}
+      var PRESETS = ["#e5484d", "#ed8b33", "#eec643", "#43a06c", "#2aa79b", "#4dabdd", "#3b6fd4", "#8b5cc7", "#e77fb0", "#8d9299"];
+      function normalizeState() {
+        if (!state.settings || typeof state.settings !== "object") state.settings = { reportPeriods: [] };
+        if (!Array.isArray(state.settings.reportPeriods)) state.settings.reportPeriods = [];
+        state.settings.reportPeriods = state.settings.reportPeriods.filter(function (p) {
+          return ["weekly", "monthly", "quarterly", "yearly"].indexOf(p) >= 0;
+        });
+        if (typeof state.reportAsked !== "boolean") state.reportAsked = false;
+        if (typeof state.settings.hideKwGuide !== "boolean") state.settings.hideKwGuide = false;
+        if (!Array.isArray(state.reports)) state.reports = [];
+        if (!Array.isArray(state.customColors)) state.customColors = [];
+        if (Array.isArray(state.colors)) {
+          state.colors.forEach(function (c) {
+            if (c && c.id && !state.customColors.some(function (x) { return x.id === c.id; })) state.customColors.push(c);
+          });
+          delete state.colors;
+        }
+        var byId = {};
+        state.customColors.forEach(function (c) { byId[c.id] = c.value; });
+        if (!state.dreams || typeof state.dreams !== "object") state.dreams = {};
+        Object.keys(state.dreams).forEach(function (ds) {
+          var day = state.dreams[ds];
+          if (!day || typeof day !== "object") { delete state.dreams[ds]; return; }
+          if (!Array.isArray(day.scenes) || !day.scenes.length) day.scenes = [{ text: "", keywords: [] }];
+          day.scenes.forEach(function (s) {
+            if (typeof s.text !== "string") s.text = "";
+            if (!Array.isArray(s.keywords)) s.keywords = [];
+          });
+          if (typeof day.color !== "string") day.color = (day.colorId && byId[day.colorId]) ? byId[day.colorId] : null;
+          delete day.colorId;
+          if (typeof day.noDream !== "boolean") day.noDream = false;
+          if (typeof day.noDreamLabel !== "string") day.noDreamLabel = "";
+          if (!Array.isArray(day.calKws)) {
+            var all = [];
+            day.scenes.forEach(function (s) { s.keywords.forEach(function (k) { if (all.indexOf(k) < 0) all.push(k); }); });
+            day.calKws = all.slice(0, 2);
+          }
+          day.calKws = day.calKws.slice(0, 2);
+        });
+      }
+      normalizeState();
+      var lang = localStorage.getItem(LS_LANG) || "zh";
+      if (lang !== "zh" && lang !== "tw" && lang !== "en") lang = "zh";
+      var T = I18N[lang];
+      /* true for both Chinese variants (shared punctuation & phrasing) */
+      function isCN() { return lang !== "en"; }
+      function dictName(d) { return lang === "en" ? d.en : (lang === "tw" ? (d.tw || d.zh) : d.zh); }
+      function dictText(d) { return lang === "en" ? d.ien : (lang === "tw" ? (d.itw || d.izh) : d.izh); }
+      function srcName(s) { return lang === "en" ? SRC[s].en : (lang === "tw" ? (SRC[s].tw || SRC[s].zh) : SRC[s].zh); }
+
+      var today = new Date();
+      var viewY = today.getFullYear(), viewM = today.getMonth();
+      var selDate = fmtDate(today.getFullYear(), today.getMonth(), today.getDate());
+      var activeScene = 0;
+      var pendingImport = null;
+
+      function fmtDate(y, m, d) {
+        return y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+      }
+      function parseDate(s) {
+        var a = s.split("-"); return { y: +a[0], m: +a[1] - 1, d: +a[2] };
+      }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function textOn(hex) {
+        var h = String(hex || "").replace("#", "");
+        if (h.length !== 6) return "#ffffff";
+        var r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16);
+        if (isNaN(r) || isNaN(g) || isNaN(b)) return "#ffffff";
+        var lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        return lum > 0.62 ? "#26221a" : "#ffffff";
+      }
+      function save(showNote) {
+        try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+        if (showNote) {
+          var el = document.getElementById("savedNote");
+          if (el) {
+            var now = new Date();
+            el.textContent = T.savedAt + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+          }
+        }
+      }
+      function getDay(ds) { return state.dreams[ds] || null; }
+      function ensureDay(ds) {
+        if (!state.dreams[ds]) state.dreams[ds] = { color: null, noDream: false, noDreamLabel: "", calKws: [], scenes: [{ text: "", keywords: [] }] };
+        if (!state.dreams[ds].scenes || !state.dreams[ds].scenes.length) state.dreams[ds].scenes = [{ text: "", keywords: [] }];
+        return state.dreams[ds];
+      }
+      function dayIsEmpty(day) {
+        if (!day) return true;
+        if (day.color || day.noDream) return false;
+        return day.scenes.every(function (s) { return !s.text.trim() && !s.keywords.length; });
+      }
+      function kwDisplay(kw) {
+        var d = DICT_BY_ZH[kw];
+        if (d) return dictName(d);
+        return kw;
+      }
+      function allUsedKeywords() {
+        var seen = {}, out = [];
+        Object.keys(state.dreams).forEach(function (ds) {
+          state.dreams[ds].scenes.forEach(function (s) {
+            s.keywords.forEach(function (k) { if (!seen[k]) { seen[k] = 1; out.push(k); } });
+          });
+        });
+        return out;
+      }
+      function keywordCounts() {
+        var counts = {};
+        Object.keys(state.dreams).forEach(function (ds) {
+          state.dreams[ds].scenes.forEach(function (s) {
+            s.keywords.forEach(function (k) { counts[k] = (counts[k] || 0) + 1; });
+          });
+        });
+        return counts;
+      }
+
+      /* ================= static text ================= */
+      function applyStaticText() {
+        document.documentElement.lang = lang === "tw" ? "zh-TW" : (lang === "zh" ? "zh-CN" : "en");
+        document.title = T.appTitle;
+        document.getElementById("appTitle").textContent = T.appTitle;
+        document.getElementById("exportBtn").textContent = T.export;
+        document.getElementById("importBtn").textContent = T.import;
+        document.getElementById("settingsBtn").textContent = T.settings;
+        document.getElementById("backToCalBtn").textContent = T.backToCal;
+        document.getElementById("welcomeTitle").textContent = T.welcomeTitle;
+        document.getElementById("welcomeSub").textContent = T.welcomeSub;
+        document.getElementById("welcomeNote").textContent = T.welcomeNote;
+        document.getElementById("welcomeNone").textContent = T.welcomeNone;
+        document.getElementById("welcomeSave").textContent = T.saveSettings;
+        document.getElementById("settingsTitle").textContent = T.settingsTitle;
+        document.getElementById("settingsSub").textContent = T.settingsSub;
+        document.getElementById("settingsNote").textContent = T.settingsNote;
+        document.getElementById("settingsCancel").textContent = T.cancel;
+        document.getElementById("settingsSave").textContent = T.saveSettings;
+        document.getElementById("tabCal").textContent = T.tabCal;
+        document.getElementById("tabDict").textContent = T.tabDict;
+        document.getElementById("todayBtn").textContent = T.today;
+        document.getElementById("calNote").textContent = T.calNote;
+        document.getElementById("recurTitle").textContent = T.recurTitle;
+        document.getElementById("recurSub").textContent = T.recurSub;
+        document.getElementById("dictSearch").placeholder = T.dictSearchPh;
+        document.getElementById("dictEmpty").textContent = T.dictEmpty;
+        document.getElementById("footNote").textContent = T.foot;
+        document.getElementById("hsHintText").textContent = T.hsHint;
+        document.getElementById("symSrcLabel").textContent = T.srcLabel;
+        document.getElementById("symClose").textContent = T.close;
+        document.getElementById("importTitle").textContent = T.importTitle;
+        document.getElementById("importText").textContent = T.importText;
+        document.getElementById("importCancel").textContent = T.cancel;
+        document.getElementById("importConfirm").textContent = T.importConfirm;
+        document.getElementById("langZh").classList.toggle("on", lang === "zh");
+        document.getElementById("langTw").classList.toggle("on", lang === "tw");
+        document.getElementById("langEn").classList.toggle("on", lang === "en");
+        var dow = document.getElementById("dowRow");
+        dow.innerHTML = T.dow.map(function (d) { return "<div>" + d + "</div>"; }).join("");
+      }
+
+      /* font size (in viewBox units) for a keyword curved around the disc:
+         smaller for longer words so they stay on the arc. Kept large — the
+         glyphs are meant to sit on the disc's rim like beads on a ring. */
+      function arcFont(kw) {
+        var s = kwDisplay(kw), w = 0;
+        for (var i = 0; i < s.length; i++) {
+          var c = s.charCodeAt(i);
+          w += c > 0x2e7f ? 1 : (s[i] === " " ? 0.35 : 0.58);
+        }
+        if (!w) return 22;
+        var f = 22 * Math.min(1, 78 / (w * 22));
+        return Math.max(14, Math.round(f * 2) / 2);
+      }
+
+      /* ================= calendar ================= */
+      function renderCalendar() {
+        document.getElementById("ymLabel").textContent = T.monthFmt(viewY, viewM);
+        var grid = document.getElementById("calGrid");
+        var first = new Date(viewY, viewM, 1);
+        var startOffset = (first.getDay() + 6) % 7; /* Monday start */
+        var daysInMonth = new Date(viewY, viewM + 1, 0).getDate();
+        var todayStr = fmtDate(today.getFullYear(), today.getMonth(), today.getDate());
+        var html = "";
+        for (var i = 0; i < startOffset; i++) html += '<div class="cell empty"></div>';
+        for (var d = 1; d <= daysInMonth; d++) {
+          var ds = fmtDate(viewY, viewM, d);
+          var day = getDay(ds);
+          var hasContent = !!day && day.scenes.some(function (s) { return s.text.trim() || s.keywords.length; });
+          var showDisc = !!day && (hasContent || (!!day.color && !day.noDream));
+          var cls = "cell" + (showDisc ? " dream" : " plain") + (ds === todayStr ? " today" : "") + (ds === selDate ? " sel" : "");
+          var ck = showDisc ? (day.calKws || []).filter(function (k) {
+            return day.scenes.some(function (s) { return s.keywords.indexOf(k) >= 0; });
+          }) : [];
+          var kwLabel = ck.map(function (k) { return kwDisplay(k); }).join(" ");
+          html += '<button type="button" class="' + cls + '" data-date="' + ds + '"' +
+            (kwLabel ? ' aria-label="' + esc(ds + " " + kwLabel) + '"' : "") + ">";
+          if (showDisc) {
+            var topKw = ck[0], botKw = ck[1];
+            var uid = ds.replace(/-/g, "");
+            var dstyle = day.color
+              ? ' style="background:' + esc(day.color) + ";color:" + textOn(day.color) + ";animation-delay:" + Math.min(d * 12, 320) + 'ms"'
+              : ' style="animation-delay:' + Math.min(d * 12, 320) + 'ms"';
+            html += '<span class="discwrap">'
+              + '<svg class="arcsvg" viewBox="0 0 100 106" aria-hidden="true" focusable="false">'
+              + '<defs>'
+              + '<path id="arcT' + uid + '" d="M 18.6,35.4 A 37,37 0 0 1 81.4,35.4" fill="none"/>'
+              + '<path id="arcB' + uid + '" d="M 18.6,74.6 A 37,37 0 0 0 81.4,74.6" fill="none"/>'
+              + "</defs>"
+              + (topKw ? '<text class="arckw' + (DICT_BY_ZH[topKw] ? " dict" : "") + '" font-size="' + arcFont(topKw) + '"><textPath href="#arcT' + uid + '" startOffset="50%" text-anchor="middle">' + esc(kwDisplay(topKw)) + "</textPath></text>" : "")
+              + (botKw ? '<text class="arckw' + (DICT_BY_ZH[botKw] ? " dict" : "") + '" font-size="' + arcFont(botKw) + '"><textPath href="#arcB' + uid + '" startOffset="50%" text-anchor="middle">' + esc(kwDisplay(botKw)) + "</textPath></text>" : "")
+              + "</svg>"
+              + '<span class="disc' + (day.color ? " filled" : "") + '"' + dstyle + ">" + d + "</span>"
+              + "</span>";
+          } else {
+            html += '<span class="dnum">' + d + "</span>";
+            if (day && day.noDream) {
+              var lbl = day.noDreamLabel && day.noDreamLabel.trim() ? day.noDreamLabel.trim() : T.noDreamDefault;
+              html += '<span class="nodream-tag">' + esc(lbl) + "</span>";
+            }
+          }
+          html += "</button>";
+        }
+        grid.innerHTML = html;
+        Array.prototype.forEach.call(grid.querySelectorAll(".cell[data-date]"), function (c) {
+          c.addEventListener("click", function () {
+            openDay(c.getAttribute("data-date"));
+          });
+        });
+      }
+
+      /* ================= editor ================= */
+      var openKw = null;
+      var kwGuideShowFor = -1; /* scene index whose keyword guide was re-opened via the ? button */
+      var kwClickTimer = null, kwClickKey = null;
+      function toggleCalKw(day, kw) {
+        if (!Array.isArray(day.calKws)) day.calKws = [];
+        var i = day.calKws.indexOf(kw);
+        if (i >= 0) day.calKws.splice(i, 1);
+        else { if (day.calKws.length >= 2) day.calKws.shift(); day.calKws.push(kw); }
+        save(true); renderCalendar(); renderEditor();
+      }
+      function autoCalKw(day, kw) {
+        if (!Array.isArray(day.calKws)) day.calKws = [];
+        if (day.calKws.indexOf(kw) < 0 && day.calKws.length < 2) day.calKws.push(kw);
+      }
+      function kwPanelHtml(day, kw) {
+        var d = DICT_BY_ZH[kw];
+        var onCal = day.calKws && day.calKws.indexOf(kw) >= 0;
+        var h = '<div class="kw-panel">';
+        if (d) {
+          h += '<span class="kp-name">' + esc(dictName(d)) + "</span>";
+          h += "<p>" + esc(dictText(d)) + "</p>";
+          h += '<p class="kp-src">' + esc(T.kwSrcPre) + d.src.map(function (s) { return esc(srcName(s)); }).join(isCN() ? "；" : "; ") + "</p>";
+        } else {
+          h += '<span class="kp-name plain">' + esc(kwDisplay(kw)) + "</span>";
+          h += "<p>" + esc(T.kwNotInDict) + "</p>";
+        }
+        h += '<div class="kp-actions"><button type="button" class="btn small" data-kwtoggle="' + esc(kw) + '">' +
+             esc(onCal ? T.kwPanelHide : T.kwPanelShow) + "</button>" +
+             '<span class="kp-state">' + esc(onCal ? T.kwOnCalState : T.kwOffCalState) + "</span></div>";
+        h += "</div>";
+        return h;
+      }
+      function kwGuideHtml(si) {
+        var icTag = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 2.6 21.4 11.4a2 2 0 0 1 0 2.8l-7.2 7.2a2 2 0 0 1-2.8 0L2.6 12.6A2 2 0 0 1 2 10.8V4a2 2 0 0 1 2-2h6.8a2 2 0 0 1 1.8.6Z"/><circle cx="7.5" cy="7.5" r="1.1" fill="currentColor" stroke="none"/></svg>';
+        var icCal = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg>';
+        var icBook = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.3 5.1 7.9 4.5 3.5 4.5v13c4.4 0 6.8.6 8.5 2 1.7-1.4 4.1-2 8.5-2v-13c-4.4 0-6.8.6-8.5 2Z"/><path d="M12 6.5v13"/></svg>';
+        var icTap = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="12" r="6.2"/><circle cx="12" cy="12" r="9.6" opacity=".45"/></svg>';
+        var h = '<div class="kw-guide" role="note">';
+        h += '<div class="kw-guide-row"><span class="kw-guide-ic">' + icTag + '</span><span class="kw-guide-txt"><strong>' + esc(T.kwGuideDiffStrong) + '</strong>' + esc(T.kwGuideDiff) + '</span></div>';
+        h += '<div class="kw-guide-row"><span class="kw-guide-ic">' + icCal + '</span><span class="kw-guide-txt"><strong>' + esc(T.kwGuideCalStrong) + ' <span class="caldot-eg"></span></strong>' + esc(T.kwGuideCalPre) + '<strong>' + esc(T.kwGuideCalStrong2) + '</strong>' + esc(T.kwGuideCal) + '</span></div>';
+        h += '<div class="kw-guide-row"><span class="kw-guide-ic gold">' + icBook + '</span><span class="kw-guide-txt">' + esc(T.kwGuideSinglePre) + ' <span class="goldword">' + esc(T.kwGuideSingleStrong) + '</span>' + (isCN() ? "：" : ": ") + '<strong>' + esc(T.kwGuideSingleAction) + '</strong>' + esc(T.kwGuideSingleTail) + '</span></div>';
+        h += '<div class="kw-guide-row"><span class="kw-guide-ic">' + icTap + '</span><span class="kw-guide-txt"><strong>' + esc(T.kwGuideDoublePre) + '</strong> <strong>' + esc(T.kwGuideDoubleStrong) + '</strong>' + (isCN() ? "：" : ": ") + esc(T.kwGuideDouble) + '</span></div>';
+        h += '<label class="kw-guide-hide"><input type="checkbox" data-kwguidehide="' + si + '"' + (state.settings.hideKwGuide ? " checked" : "") + ' />' + esc(T.kwGuideHide) + '</label>';
+        h += '</div>';
+        return h;
+      }
+      function renderEditor() {
+        var ed = document.getElementById("editor");
+        var pd = parseDate(selDate);
+        var wd = new Date(pd.y, pd.m, pd.d).getDay();
+        var day = ensureDay(selDate);
+        if (activeScene >= day.scenes.length) activeScene = day.scenes.length - 1;
+
+        var html = "";
+        html += "<h2>" + esc(T.dateFmt(pd.y, pd.m, pd.d, T.weekdays[wd])) + "</h2>";
+        html += '<div class="saved-note" id="savedNote">' + (dayIsEmpty(day) ? "" : esc(T.saved)) + "</div>";
+
+        /* no-dream marker — first: decide whether there was a dream at all */
+        html += '<div class="field-label">' + esc(T.noDreamQ) + "</div>";
+        html += '<div class="color-row">';
+        html += '<button type="button" class="swatch' + (day.noDream ? " on" : "") + '" id="noDreamToggle">' + esc(T.noDreamMark) + "</button>";
+        if (day.noDream) {
+          html += '<input type="text" class="inline-input" id="noDreamLabel" maxlength="12" value="' + esc(day.noDreamLabel || "") + '" placeholder="' + esc(T.noDreamPh) + '" />';
+        }
+        html += "</div>";
+
+        /* scenes */
+        day.scenes.forEach(function (sc, si) {
+          html += '<div class="field-label">' + esc(T.scene) + " " + (si + 1) + "</div>";
+          html += '<div class="scene' + (si === activeScene ? " active" : "") + '" data-scene="' + si + '">';
+          html += '<div class="scene-head"><span class="sname"></span>';
+          if (day.scenes.length > 1) html += '<button type="button" class="del" data-delscene="' + si + '">' + esc(T.delScene) + "</button>";
+          html += "</div>";
+          html += '<textarea data-text="' + si + '" placeholder="' + esc(T.scenePh) + '">' + esc(sc.text) + "</textarea>";
+          html += '<p class="voice-tip">' + esc(T.voiceTip) + "</p>";
+          html += '<div class="field-label kw-label-row" style="margin-top:12px"><span>' + esc(T.keywords) + '</span>' +
+                  '<button type="button" class="kw-help" data-kwhelp="' + si + '" aria-label="' + esc(T.kwHelpLabel) + '" title="' + esc(T.kwHelpLabel) + '">?</button></div>';
+          if (!state.settings.hideKwGuide || kwGuideShowFor === si) html += kwGuideHtml(si);
+          html += '<div class="chips">';
+          sc.keywords.forEach(function (k, ki) {
+            var isDict = !!DICT_BY_ZH[k];
+            var onCal = day.calKws && day.calKws.indexOf(k) >= 0;
+            html += '<span class="chip' + (isDict ? " dict" : "") + (onCal ? " oncal" : "") + '">' +
+                    (onCal ? '<span class="caldot"></span>' : "") +
+                    '<button type="button" class="lbl" data-kwopen="' + si + ":" + ki + '">' + esc(kwDisplay(k)) + "</button>" +
+                    '<button type="button" class="x" data-kwdel="' + si + ":" + ki + '" aria-label="Remove">✕</button></span>';
+          });
+          html += "</div>";
+          if (openKw && openKw.si === si && sc.keywords.indexOf(openKw.kw) >= 0) {
+            html += kwPanelHtml(day, openKw.kw);
+          }
+          html += '<div class="kw-add"><input type="text" data-kwinput="' + si + '" list="kwHistory" placeholder="' + esc(T.kwPh) + '" />' +
+                  '<button type="button" data-kwadd="' + si + '">' + esc(T.addKw) + "</button></div>";
+          html += "</div>";
+        });
+        html += '<datalist id="kwHistory">' + allUsedKeywords().map(function (k) { return '<option value="' + esc(kwDisplay(k)) + '"></option>'; }).join("") + "</datalist>";
+
+        /* reuse */
+        var used = allUsedKeywords().filter(function (k) {
+          return !day.scenes[activeScene] || day.scenes[activeScene].keywords.indexOf(k) < 0;
+        });
+        if (used.length) {
+          html += '<div class="reuse-row"><div class="field-label">' + esc(T.reuseTitle) + '</div><div class="chips">';
+          used.slice(0, 24).forEach(function (k) {
+            html += '<button type="button" class="chip' + (DICT_BY_ZH[k] ? " dict" : "") + '" data-reuse="' + esc(k) + '">' + esc(kwDisplay(k)) + "</button>";
+          });
+          html += "</div></div>";
+        }
+
+        /* action buttons — above the color picker */
+        html += '<div class="editor-actions">' +
+                '<button type="button" class="btn" id="addSceneBtn">' + esc(T.addScene) + "</button>" +
+                '<button type="button" class="btn" id="extractBtn">' + esc(T.extract) + "</button>" +
+                '<button type="button" class="btn danger" id="delDayBtn">' + esc(T.delDay) + "</button>" +
+                "</div>";
+        html += '<p class="voice-tip" id="extractMsg"></p>';
+
+        /* color row — last: 10 presets + saved custom colors + custom maker */
+        html += '<div class="field-label">' + esc(T.dayColor) + "</div>";
+        html += '<p class="color-note">' + esc(T.dayColorNote) + "</p>";
+        html += '<div class="color-row">';
+        html += '<button type="button" class="swatch none' + (!day.color ? " on" : "") + '" data-colorval="">' +
+                '<span class="dot"></span>' + esc(T.noColor) + "</button>";
+        PRESETS.forEach(function (pv, pi) {
+          html += '<button type="button" class="swatch' + (day.color === pv ? " on" : "") + '" data-colorval="' + pv + '">' +
+                  '<span class="dot" style="background:' + pv + '"></span>' + esc(T.presets[pi]) + "</button>";
+        });
+        state.customColors.forEach(function (c) {
+          html += '<button type="button" class="swatch' + (day.color === c.value ? " on" : "") + '" data-colorval="' + esc(c.value) + '">' +
+                  '<span class="dot" style="background:' + esc(c.value) + '"></span>' + esc(c.name) + "</button>";
+        });
+        html += '<button type="button" class="swatch" id="customToggle">' + esc(T.customColor) + "</button>";
+        html += "</div>";
+        html += '<div id="customBox" hidden>';
+        html += '<div class="color-edit-row"><input type="color" id="customVal" value="#7a6ff0" />' +
+                '<input type="text" id="customName" maxlength="20" placeholder="' + esc(T.customNamePh) + '" />' +
+                '<button type="button" class="btn" id="customAdd">' + esc(T.addColor) + "</button></div>";
+        state.customColors.forEach(function (c) {
+          html += '<div class="color-edit-row"><span class="cdot" style="background:' + esc(c.value) + '"></span>' +
+                  '<input type="text" value="' + esc(c.name) + '" maxlength="20" data-cname="' + esc(c.id) + '" />' +
+                  '<button type="button" class="del" data-cdel="' + esc(c.id) + '">' + esc(T.del) + "</button></div>";
+        });
+        html += "</div>";
+
+        ed.innerHTML = html;
+        bindEditor(day);
+      }
+
+      function bindEditor(day) {
+        var ed = document.getElementById("editor");
+
+        Array.prototype.forEach.call(ed.querySelectorAll(".swatch[data-colorval]"), function (b) {
+          b.addEventListener("click", function () {
+            var v = b.getAttribute("data-colorval");
+            day.color = v ? v : null;
+            save(true); renderCalendar(); renderEditor();
+          });
+        });
+        function reopenCustomBox() {
+          var box = document.getElementById("customBox");
+          if (box) box.hidden = false;
+        }
+        var ct = document.getElementById("customToggle");
+        if (ct) ct.addEventListener("click", function () {
+          var box = document.getElementById("customBox");
+          if (box) box.hidden = !box.hidden;
+        });
+        var cadd = document.getElementById("customAdd");
+        if (cadd) cadd.addEventListener("click", function () {
+          var name = document.getElementById("customName").value.trim() || T.customDefault;
+          var val = document.getElementById("customVal").value;
+          state.customColors.push({ id: "c" + Date.now().toString(36), name: name, value: val });
+          day.color = val;
+          save(true); renderCalendar(); renderEditor(); reopenCustomBox();
+        });
+        Array.prototype.forEach.call(ed.querySelectorAll("[data-cname]"), function (inp) {
+          inp.addEventListener("input", function () {
+            var id = inp.getAttribute("data-cname");
+            state.customColors.forEach(function (c) { if (c.id === id) c.name = inp.value; });
+            save(false);
+          });
+          inp.addEventListener("change", function () { renderCalendar(); renderEditor(); reopenCustomBox(); });
+        });
+        Array.prototype.forEach.call(ed.querySelectorAll("[data-cdel]"), function (b) {
+          b.addEventListener("click", function () {
+            var id = b.getAttribute("data-cdel");
+            state.customColors = state.customColors.filter(function (c) { return c.id !== id; });
+            save(false); renderEditor(); reopenCustomBox();
+          });
+        });
+        var ndt = document.getElementById("noDreamToggle");
+        if (ndt) ndt.addEventListener("click", function () {
+          day.noDream = !day.noDream;
+          save(true); renderCalendar(); renderEditor();
+        });
+        var ndl = document.getElementById("noDreamLabel");
+        if (ndl) ndl.addEventListener("input", function () {
+          day.noDreamLabel = ndl.value;
+          save(false); renderCalendar();
+        });
+
+        Array.prototype.forEach.call(ed.querySelectorAll(".scene"), function (scEl) {
+          scEl.addEventListener("click", function () {
+            var idx = +scEl.getAttribute("data-scene");
+            if (idx !== activeScene) {
+              activeScene = idx;
+              Array.prototype.forEach.call(ed.querySelectorAll(".scene"), function (s2) { s2.classList.remove("active"); });
+              scEl.classList.add("active");
+            }
+          });
+        });
+        Array.prototype.forEach.call(ed.querySelectorAll("textarea[data-text]"), function (ta) {
+          ta.addEventListener("input", function () {
+            var si = +ta.getAttribute("data-text");
+            day.scenes[si].text = ta.value;
+            save(true);
+          });
+        });
+        Array.prototype.forEach.call(ed.querySelectorAll("[data-delscene]"), function (b) {
+          b.addEventListener("click", function () {
+            day.scenes.splice(+b.getAttribute("data-delscene"), 1);
+            var present = {};
+            day.scenes.forEach(function (s) { s.keywords.forEach(function (k) { present[k] = 1; }); });
+            if (Array.isArray(day.calKws)) day.calKws = day.calKws.filter(function (k) { return present[k]; });
+            openKw = null;
+            activeScene = 0; save(true); renderCalendar(); renderEditor();
+          });
+        });
+        Array.prototype.forEach.call(ed.querySelectorAll("[data-kwdel]"), function (b) {
+          b.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            var parts = b.getAttribute("data-kwdel").split(":");
+            var removed = day.scenes[+parts[0]].keywords.splice(+parts[1], 1)[0];
+            if (Array.isArray(day.calKws)) day.calKws = day.calKws.filter(function (k) { return k !== removed; });
+            if (openKw && openKw.kw === removed) openKw = null;
+            save(true); renderCalendar(); renderEditor();
+          });
+        });
+        Array.prototype.forEach.call(ed.querySelectorAll("[data-kwopen]"), function (el) {
+          el.addEventListener("click", function () {
+            var parts = el.getAttribute("data-kwopen").split(":");
+            var si = +parts[0];
+            var kw = day.scenes[si].keywords[+parts[1]];
+            if (kw == null) return;
+            var key = si + "|" + kw;
+            if (kwClickKey === key && kwClickTimer) {
+              /* second tap within the window = double-click: toggle calendar display */
+              clearTimeout(kwClickTimer); kwClickTimer = null; kwClickKey = null;
+              toggleCalKw(day, kw);
+              return;
+            }
+            kwClickKey = key;
+            kwClickTimer = setTimeout(function () {
+              kwClickTimer = null; kwClickKey = null;
+              if (openKw && openKw.si === si && openKw.kw === kw) openKw = null;
+              else openKw = { si: si, kw: kw };
+              renderEditor();
+            }, 300);
+          });
+        });
+        Array.prototype.forEach.call(ed.querySelectorAll("[data-kwtoggle]"), function (el) {
+          el.addEventListener("click", function () { toggleCalKw(day, el.getAttribute("data-kwtoggle")); });
+        });
+        Array.prototype.forEach.call(ed.querySelectorAll("[data-kwhelp]"), function (el) {
+          el.addEventListener("click", function () {
+            var si = +el.getAttribute("data-kwhelp");
+            kwGuideShowFor = (kwGuideShowFor === si) ? -1 : si;
+            renderEditor();
+          });
+        });
+        Array.prototype.forEach.call(ed.querySelectorAll("[data-kwguidehide]"), function (el) {
+          el.addEventListener("change", function () {
+            state.settings.hideKwGuide = !!el.checked;
+            if (el.checked) kwGuideShowFor = -1;
+            save(false);
+            renderEditor();
+          });
+        });
+        function addKwFromInput(si) {
+          var input = ed.querySelector('[data-kwinput="' + si + '"]');
+          var v = input.value.trim();
+          if (!v) return;
+          /* map a displayed dictionary name (either language) back to canonical zh */
+          var canon = v;
+          DICT.forEach(function (d) { if (d.zh === v || (d.tw && d.tw === v) || d.en.toLowerCase() === v.toLowerCase()) canon = d.zh; });
+          var exists = day.scenes[si].keywords.some(function (k) { return k.toLowerCase() === canon.toLowerCase(); });
+          if (!exists) { day.scenes[si].keywords.push(canon); autoCalKw(day, canon); }
+          input.value = "";
+          save(true); renderCalendar(); renderEditor();
+          var again = document.querySelector('[data-kwinput="' + si + '"]');
+          if (again) again.focus();
+        }
+        Array.prototype.forEach.call(ed.querySelectorAll("[data-kwadd]"), function (b) {
+          b.addEventListener("click", function () { addKwFromInput(+b.getAttribute("data-kwadd")); });
+        });
+        Array.prototype.forEach.call(ed.querySelectorAll("[data-kwinput]"), function (inp) {
+          inp.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter") { ev.preventDefault(); addKwFromInput(+inp.getAttribute("data-kwinput")); }
+          });
+        });
+        Array.prototype.forEach.call(ed.querySelectorAll("[data-reuse]"), function (el) {
+          el.addEventListener("click", function () {
+            var kw = el.getAttribute("data-reuse");
+            var sc = day.scenes[activeScene];
+            if (sc.keywords.indexOf(kw) < 0) { sc.keywords.push(kw); autoCalKw(day, kw); }
+            save(true); renderCalendar(); renderEditor();
+          });
+        });
+
+        document.getElementById("addSceneBtn").addEventListener("click", function () {
+          day.scenes.push({ text: "", keywords: [] });
+          activeScene = day.scenes.length - 1;
+          save(true); renderEditor();
+          var tas = ed.querySelectorAll("textarea");
+          var last = document.querySelector('[data-text="' + activeScene + '"]');
+          if (last) last.focus();
+        });
+        document.getElementById("extractBtn").addEventListener("click", function () {
+          var added = [];
+          day.scenes.forEach(function (sc) {
+            var text = sc.text.toLowerCase();
+            if (!text.trim()) return;
+            DICT.forEach(function (d) {
+              var hit = d.synZh.some(function (s) { return sc.text.indexOf(s) >= 0; }) ||
+                        (d.synTw || []).some(function (s) { return sc.text.indexOf(s) >= 0; }) ||
+                        d.synEn.some(function (s) { return text.indexOf(s.toLowerCase()) >= 0; });
+              if (hit && sc.keywords.indexOf(d.zh) < 0) { sc.keywords.push(d.zh); autoCalKw(day, d.zh); added.push(d); }
+            });
+          });
+          var msg = document.getElementById("extractMsg");
+          if (added.length) {
+            save(true); renderCalendar(); renderEditor();
+            document.getElementById("extractMsg").textContent =
+              T.extractDone + added.map(function (d) { return dictName(d); }).join(isCN() ? "、" : ", ");
+          } else if (msg) {
+            msg.textContent = T.extractNone;
+          }
+        });
+        document.getElementById("delDayBtn").addEventListener("click", function () {
+          openConfirm(T.delDayConfirm, function () {
+            delete state.dreams[selDate];
+            save(true); renderCalendar(); renderEditor(); renderRecurring();
+          });
+        });
+      }
+
+      /* ================= recurring ================= */
+      function renderRecurring() {
+        var counts = keywordCounts();
+        var items = Object.keys(counts).filter(function (k) { return counts[k] >= 2; })
+          .sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, 18);
+        var body = document.getElementById("recurBody");
+        if (!items.length) { body.innerHTML = '<p class="empty-note">' + esc(T.recurEmpty) + "</p>"; return; }
+        var html = '<div class="chips">';
+        items.forEach(function (k) {
+          var isDict = !!DICT_BY_ZH[k];
+          html += '<button type="button" class="chip' + (isDict ? " dict" : "") + '" data-recur="' + esc(k) + '">' +
+                  esc(kwDisplay(k)) + " · " + counts[k] + "</button>";
+        });
+        html += "</div>";
+        body.innerHTML = html;
+        Array.prototype.forEach.call(body.querySelectorAll("[data-recur]"), function (el) {
+          el.addEventListener("click", function () {
+            var kw = el.getAttribute("data-recur");
+            if (DICT_BY_ZH[kw]) { openSymbol(DICT_BY_ZH[kw]); return; }
+            /* jump to the most recent day containing this keyword */
+            var dates = Object.keys(state.dreams).sort().reverse();
+            for (var i = 0; i < dates.length; i++) {
+              var found = state.dreams[dates[i]].scenes.some(function (s) { return s.keywords.indexOf(kw) >= 0; });
+              if (found) {
+                var pd = parseDate(dates[i]); viewY = pd.y; viewM = pd.m;
+                openDay(dates[i]);
+                break;
+              }
+            }
+          });
+        });
+      }
+
+      /* ================= dictionary view ================= */
+      function renderDict(filter) {
+        var grid = document.getElementById("dictGrid");
+        var q = (filter || "").trim().toLowerCase();
+        var list = DICT.filter(function (d) {
+          if (!q) return true;
+          if (d.zh.indexOf(q) >= 0 || (d.tw && d.tw.indexOf(q) >= 0) || d.en.toLowerCase().indexOf(q) >= 0) return true;
+          return d.synZh.some(function (s) { return s.indexOf(q) >= 0; }) ||
+                 (d.synTw || []).some(function (s) { return s.indexOf(q) >= 0; }) ||
+                 d.synEn.some(function (s) { return s.toLowerCase().indexOf(q) >= 0; });
+        });
+        document.getElementById("dictEmpty").hidden = list.length > 0;
+        grid.innerHTML = list.map(function (d) {
+          var nm = dictName(d);
+          var other = lang === "en" ? d.zh : d.en;
+          var tx = dictText(d);
+          return '<button type="button" class="dict-card" data-dict="' + d.id + '">' +
+                 '<div class="nm">' + esc(nm) + '<span class="en">' + esc(other) + "</span></div>" +
+                 '<div class="tx">' + esc(tx) + "</div></button>";
+        }).join("");
+        Array.prototype.forEach.call(grid.querySelectorAll("[data-dict]"), function (b) {
+          b.addEventListener("click", function () {
+            var id = b.getAttribute("data-dict");
+            for (var i = 0; i < DICT.length; i++) if (DICT[i].id === id) openSymbol(DICT[i]);
+          });
+        });
+      }
+
+      /* ================= symbol modal ================= */
+      function openSymbol(d) {
+        document.getElementById("symName").textContent = dictName(d);
+        document.getElementById("symSub").textContent = lang === "en" ? d.zh : d.en;
+        document.getElementById("symText").textContent = dictText(d);
+        document.getElementById("symSrcs").innerHTML = d.src.map(function (s) {
+          return '<p class="src">' + esc(srcName(s)) + "</p>";
+        }).join("");
+        var counts = keywordCounts();
+        var n = counts[d.zh] || 0;
+        var cnt = document.getElementById("symCount");
+        cnt.textContent = n > 0 ? T.timesInDreams(n) : "";
+        cnt.style.display = n > 0 ? "" : "none";
+        document.getElementById("symbolOverlay").classList.add("open");
+      }
+      document.getElementById("symClose").addEventListener("click", function () {
+        document.getElementById("symbolOverlay").classList.remove("open");
+      });
+
+      /* ================= confirm modal (reuses import overlay pattern) ================= */
+      var confirmCb = null;
+      function openConfirm(text, cb) {
+        document.getElementById("importTitle").textContent = T.confirm;
+        document.getElementById("importText").textContent = text;
+        document.getElementById("importConfirm").textContent = T.confirm;
+        confirmCb = cb; pendingImport = null;
+        document.getElementById("importOverlay").classList.add("open");
+      }
+      document.getElementById("importCancel").addEventListener("click", function () {
+        document.getElementById("importOverlay").classList.remove("open");
+        confirmCb = null; pendingImport = null;
+        document.getElementById("importTitle").textContent = T.importTitle;
+        document.getElementById("importText").textContent = T.importText;
+        document.getElementById("importConfirm").textContent = T.importConfirm;
+      });
+      document.getElementById("importConfirm").addEventListener("click", function () {
+        document.getElementById("importOverlay").classList.remove("open");
+        if (confirmCb) { var cb = confirmCb; confirmCb = null; cb(); return; }
+        if (pendingImport) {
+          var data = pendingImport; pendingImport = null;
+          if (data.dreams) Object.keys(data.dreams).forEach(function (ds) { state.dreams[ds] = data.dreams[ds]; });
+          if (data.colors) state.colors = data.colors;
+          if (data.customColors) data.customColors.forEach(function (c) {
+            if (c && c.id && !state.customColors.some(function (x) { return x.id === c.id; })) state.customColors.push(c);
+          });
+          if (data.settings && Array.isArray(data.settings.reportPeriods)) {
+            data.settings.reportPeriods.forEach(function (p) {
+              if (state.settings.reportPeriods.indexOf(p) < 0) state.settings.reportPeriods.push(p);
+            });
+            if (data.settings.reportPeriods.length) state.reportAsked = true;
+          }
+          if (Array.isArray(data.reports)) data.reports.forEach(function (r) {
+            if (r && r.id && !state.reports.some(function (x) { return x.id === r.id; })) state.reports.push(r);
+          });
+          normalizeState();
+          save(true); renderCalendar(); renderBigBtn(); renderReports(); renderEditor(); renderRecurring();
+          document.getElementById("importTitle").textContent = T.importTitle;
+          document.getElementById("importText").textContent = T.importText;
+          document.getElementById("importConfirm").textContent = T.importConfirm;
+        }
+      });
+
+      /* ================= export / import ================= */
+      document.getElementById("exportBtn").addEventListener("click", function () {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "dream-journal-" + fmtDate(today.getFullYear(), today.getMonth(), today.getDate()) + ".json";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      });
+      document.getElementById("importBtn").addEventListener("click", function () {
+        document.getElementById("importFile").click();
+      });
+      document.getElementById("importFile").addEventListener("change", function (ev) {
+        var f = ev.target.files && ev.target.files[0];
+        ev.target.value = "";
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var data = JSON.parse(reader.result);
+            if (!data || typeof data !== "object" || (!data.dreams && !data.colors)) throw new Error("bad");
+            pendingImport = data;
+            document.getElementById("importTitle").textContent = T.importTitle;
+            document.getElementById("importText").textContent = T.importText;
+            document.getElementById("importConfirm").textContent = T.importConfirm;
+            document.getElementById("importOverlay").classList.add("open");
+          } catch (e) {
+            openConfirm(T.importBad, function () {});
+          }
+        };
+        reader.readAsText(f);
+      });
+
+      /* ================= navigation & misc ================= */
+      document.getElementById("prevMonth").addEventListener("click", function () {
+        viewM--; if (viewM < 0) { viewM = 11; viewY--; } renderCalendar();
+      });
+      document.getElementById("nextMonth").addEventListener("click", function () {
+        viewM++; if (viewM > 11) { viewM = 0; viewY++; } renderCalendar();
+      });
+      document.getElementById("todayBtn").addEventListener("click", function () {
+        viewY = today.getFullYear(); viewM = today.getMonth();
+        selDate = fmtDate(viewY, viewM, today.getDate());
+        renderCalendar();
+      });
+      document.getElementById("tabCal").addEventListener("click", function () { switchTab("cal"); });
+      document.getElementById("tabDict").addEventListener("click", function () { switchTab("dict"); });
+      function switchTab(which) {
+        document.getElementById("tabCal").classList.toggle("on", which === "cal");
+        document.getElementById("tabDict").classList.toggle("on", which === "dict");
+        document.getElementById("viewCal").hidden = which !== "cal";
+        document.getElementById("viewDict").hidden = which !== "dict";
+        document.getElementById("viewDay").hidden = true;
+        if (which === "dict") renderDict(document.getElementById("dictSearch").value);
+      }
+      document.getElementById("dictSearch").addEventListener("input", function (ev) { renderDict(ev.target.value); });
+
+      function setLang(l) {
+        lang = l; T = I18N[lang];
+        try { localStorage.setItem(LS_LANG, lang); } catch (e) {}
+        applyStaticText(); renderCalendar(); renderBigBtn(); renderReports(); renderEditor(); renderRecurring(); renderDict(document.getElementById("dictSearch").value);
+      }
+      document.getElementById("langZh").addEventListener("click", function () { setLang("zh"); });
+      document.getElementById("langTw").addEventListener("click", function () { setLang("tw"); });
+      document.getElementById("langEn").addEventListener("click", function () { setLang("en"); });
+
+      /* overlay click-to-close */
+      ["symbolOverlay"].forEach(function (id) {
+        document.getElementById(id).addEventListener("click", function (ev) {
+          if (ev.target === ev.currentTarget) ev.currentTarget.classList.remove("open");
+        });
+      });
+
+      /* home-screen hint: iOS Safari, not standalone, not dismissed */
+      (function () {
+        var ua = navigator.userAgent || "";
+        var isIOS = /iPhone|iPad|iPod/.test(ua);
+        var standalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+        var dismissed = false;
+        try { dismissed = localStorage.getItem(LS_HINT) === "1"; } catch (e) {}
+        if (isIOS && !standalone && !dismissed) document.getElementById("hsHint").classList.add("show");
+        document.getElementById("hsHintClose").addEventListener("click", function () {
+          document.getElementById("hsHint").classList.remove("show");
+          try { localStorage.setItem(LS_HINT, "1"); } catch (e) {}
+        });
+      })();
+
+      /* ================= day view navigation ================= */
+      function openDay(ds) {
+        selDate = ds;
+        var pd = parseDate(ds); viewY = pd.y; viewM = pd.m;
+        activeScene = 0; openKw = null; kwGuideShowFor = -1;
+        document.getElementById("viewCal").hidden = true;
+        document.getElementById("viewDict").hidden = true;
+        document.getElementById("viewDay").hidden = false;
+        document.getElementById("mainTabs").hidden = true;
+        renderCalendar(); renderEditor();
+        window.scrollTo(0, 0);
+      }
+      function backToCalendar() {
+        document.getElementById("viewDay").hidden = true;
+        document.getElementById("mainTabs").hidden = false;
+        document.getElementById("viewDict").hidden = true;
+        document.getElementById("viewCal").hidden = false;
+        document.getElementById("tabCal").classList.add("on");
+        document.getElementById("tabDict").classList.remove("on");
+        renderCalendar(); renderBigBtn(); renderReports(); renderRecurring();
+        window.scrollTo(0, 0);
+      }
+      document.getElementById("backToCalBtn").addEventListener("click", backToCalendar);
+      function todayHasDream() {
+        var ds = fmtDate(today.getFullYear(), today.getMonth(), today.getDate());
+        var day = getDay(ds);
+        if (!day) return false;
+        if (day.noDream) return true;
+        return day.scenes.some(function (s) { return s.text.trim() || s.keywords.length; }) || !!day.color;
+      }
+      function renderBigBtn() {
+        document.getElementById("bigBtnMain").textContent = todayHasDream() ? T.bigRecordDone : T.bigRecord;
+        document.getElementById("bigBtnSub").textContent =
+          T.dateFmt(today.getFullYear(), today.getMonth(), today.getDate(), T.weekdays[today.getDay()]);
+      }
+      document.getElementById("todayBigBtn").addEventListener("click", function () {
+        openDay(fmtDate(today.getFullYear(), today.getMonth(), today.getDate()));
+      });
+
+      /* ================= periodic reports ================= */
+      var PERIOD_TYPES = ["weekly", "monthly", "quarterly", "yearly"];
+      var newReportIds = [];
+      function periodBounds(type, dt) {
+        var y = dt.getFullYear(), m = dt.getMonth(), d = dt.getDate();
+        var start, end;
+        if (type === "weekly") {
+          var off = (dt.getDay() + 6) % 7; /* Monday start */
+          start = new Date(y, m, d - off); end = new Date(y, m, d - off + 6);
+        } else if (type === "monthly") {
+          start = new Date(y, m, 1); end = new Date(y, m + 1, 0);
+        } else if (type === "quarterly") {
+          var qm = Math.floor(m / 3) * 3;
+          start = new Date(y, qm, 1); end = new Date(y, qm + 3, 0);
+        } else {
+          start = new Date(y, 0, 1); end = new Date(y, 11, 31);
+        }
+        return { start: start, end: end };
+      }
+      function dstr(dt) { return fmtDate(dt.getFullYear(), dt.getMonth(), dt.getDate()); }
+      function ensureReports() {
+        var enabled = state.settings.reportPeriods || [];
+        if (!enabled.length) return;
+        var keys = Object.keys(state.dreams).sort();
+        if (!keys.length) return;
+        var first = parseDate(keys[0]);
+        var firstDate = new Date(first.y, first.m, first.d);
+        var todayStr = dstr(today);
+        var changed = false;
+        enabled.forEach(function (type) {
+          var b = periodBounds(type, firstDate);
+          var guard = 0;
+          while (guard++ < 600) {
+            var sStr = dstr(b.start), eStr = dstr(b.end);
+            if (eStr >= todayStr) break; /* period not over yet */
+            var id = type + "-" + sStr;
+            if (!state.reports.some(function (r) { return r.id === id; })) {
+              var totalDays = 0, counts = {};
+              Object.keys(state.dreams).forEach(function (ds) {
+                if (ds < sStr || ds > eStr) return;
+                var day = state.dreams[ds];
+                var has = day.scenes.some(function (s) { return s.text.trim() || s.keywords.length; });
+                if (!has) return;
+                totalDays++;
+                day.scenes.forEach(function (s) {
+                  s.keywords.forEach(function (k) { counts[k] = (counts[k] || 0) + 1; });
+                });
+              });
+              if (totalDays > 0) {
+                var pairs = Object.keys(counts).map(function (k) { return [k, counts[k]]; })
+                  .sort(function (a, b2) { return b2[1] - a[1]; });
+                state.reports.push({ id: id, type: type, start: sStr, end: eStr, totalDays: totalDays, counts: pairs });
+                newReportIds.push(id);
+                changed = true;
+              }
+            }
+            b = periodBounds(type, new Date(b.end.getFullYear(), b.end.getMonth(), b.end.getDate() + 1));
+          }
+        });
+        if (changed) save(false);
+      }
+      var EN_MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      function rangeLabel(rep) {
+        var a = parseDate(rep.start), b = parseDate(rep.end);
+        if (isCN()) {
+          if (a.y === b.y) return a.y + " 年 " + (a.m + 1) + " 月 " + a.d + " 日 – " + (b.m + 1) + " 月 " + b.d + " 日";
+          return a.y + " 年 " + (a.m + 1) + " 月 " + a.d + " 日 – " + b.y + " 年 " + (b.m + 1) + " 月 " + b.d + " 日";
+        }
+        return EN_MONTHS[a.m] + " " + a.d + ", " + a.y + " – " + EN_MONTHS[b.m] + " " + b.d + ", " + b.y;
+      }
+      function firstSentence(text) {
+        if (isCN()) {
+          var i = text.indexOf("。");
+          return i >= 0 ? text.slice(0, i + 1) : text;
+        }
+        var j = text.indexOf(". ");
+        return j >= 0 ? text.slice(0, j + 1) : text;
+      }
+      function reportText(rep) {
+        var desc = T.periodDesc[rep.type];
+        var parts = [];
+        if (isCN()) parts.push(desc + "，" + T.reportDays(rep.totalDays));
+        else parts.push("In " + desc + ", " + T.reportDays(rep.totalDays));
+        var counts = rep.counts || [];
+        if (!counts.length) { parts.push(T.reportNoKw); return parts.join(isCN() ? "" : " "); }
+        var top = counts.slice(0, 3);
+        var list = top.map(function (p) {
+          return isCN()
+            ? "「" + kwDisplay(p[0]) + "」（" + T.reportTimes(p[1]) + "）"
+            : "“" + kwDisplay(p[0]) + "” (" + T.reportTimes(p[1]) + ")";
+        }).join(isCN() ? "、" : ", ");
+        parts.push(T.reportTopPre + list + (isCN() ? "。" : "."));
+        var dictTop = top.filter(function (p) { return !!DICT_BY_ZH[p[0]]; }).slice(0, 2);
+        if (!dictTop.length) {
+          parts.push(T.reportNoDict);
+        } else {
+          dictTop.forEach(function (p) {
+            var d = DICT_BY_ZH[p[0]];
+            var s = firstSentence(dictText(d));
+            parts.push(isCN()
+              ? T.reportAbout + "「" + dictName(d) + "」：" + s
+              : T.reportAbout + " “" + d.en + "”: " + s);
+          });
+        }
+        return parts.join(isCN() ? "" : " ");
+      }
+      function renderReports() {
+        var area = document.getElementById("reportArea");
+        if (!state.reports.length) { area.innerHTML = ""; return; }
+        var reps = state.reports.slice().sort(function (a, b) { return a.end < b.end ? 1 : a.end > b.end ? -1 : 0; });
+        var html = '<h3 class="section-title" style="margin-top:6px">' + esc(T.reportTitle) + "</h3>";
+        reps.forEach(function (rep) {
+          html += '<article class="report-card"><div class="rc-head">' +
+            '<span class="rc-badge">' + esc(T.periodShort[rep.type]) + "</span>" +
+            (newReportIds.indexOf(rep.id) >= 0 ? '<span class="rc-new">' + esc(T.reportNew) + "</span>" : "") +
+            '<span class="rc-range">' + esc(rangeLabel(rep)) + "</span></div>" +
+            '<p class="rc-text">' + esc(reportText(rep)) + "</p>";
+          var counts = (rep.counts || []).slice(0, 6);
+          if (counts.length) {
+            html += '<div class="chips">';
+            counts.forEach(function (p) {
+              html += '<button type="button" class="chip' + (DICT_BY_ZH[p[0]] ? " dict" : "") + '" data-repkw="' + esc(p[0]) + '">' +
+                      esc(kwDisplay(p[0])) + " · " + p[1] + "</button>";
+            });
+            html += "</div>";
+          }
+          html += "</article>";
+        });
+        area.innerHTML = html;
+        Array.prototype.forEach.call(area.querySelectorAll("[data-repkw]"), function (el) {
+          el.addEventListener("click", function () {
+            var kw = el.getAttribute("data-repkw");
+            if (DICT_BY_ZH[kw]) openSymbol(DICT_BY_ZH[kw]);
+          });
+        });
+      }
+
+      /* ================= report period picker (welcome + settings) ================= */
+      var tempPeriods = [];
+      function renderPeriodOpts(containerId) {
+        var box = document.getElementById(containerId);
+        box.innerHTML = PERIOD_TYPES.map(function (p) {
+          return '<button type="button" class="period-opt' + (tempPeriods.indexOf(p) >= 0 ? " on" : "") +
+                 '" data-period="' + p + '">' + esc(T.periodNames[p]) + "</button>";
+        }).join("");
+        Array.prototype.forEach.call(box.querySelectorAll("[data-period]"), function (b) {
+          b.addEventListener("click", function () {
+            var p = b.getAttribute("data-period");
+            var i = tempPeriods.indexOf(p);
+            if (i >= 0) tempPeriods.splice(i, 1); else tempPeriods.push(p);
+            b.classList.toggle("on", tempPeriods.indexOf(p) >= 0);
+          });
+        });
+      }
+      function openPeriodPicker(overlayId, containerId) {
+        tempPeriods = (state.settings.reportPeriods || []).slice();
+        renderPeriodOpts(containerId);
+        document.getElementById(overlayId).classList.add("open");
+      }
+      function applyPeriods() {
+        state.settings.reportPeriods = tempPeriods.slice();
+        state.reportAsked = true;
+        save(false);
+        ensureReports();
+        renderReports();
+      }
+      document.getElementById("welcomeSave").addEventListener("click", function () {
+        applyPeriods();
+        document.getElementById("welcomeOverlay").classList.remove("open");
+      });
+      document.getElementById("welcomeNone").addEventListener("click", function () {
+        tempPeriods = [];
+        applyPeriods();
+        document.getElementById("welcomeOverlay").classList.remove("open");
+      });
+      document.getElementById("settingsBtn").addEventListener("click", function () {
+        openPeriodPicker("settingsOverlay", "settingsPeriods");
+      });
+      document.getElementById("settingsSave").addEventListener("click", function () {
+        applyPeriods();
+        document.getElementById("settingsOverlay").classList.remove("open");
+      });
+      document.getElementById("settingsCancel").addEventListener("click", function () {
+        document.getElementById("settingsOverlay").classList.remove("open");
+      });
+      document.getElementById("settingsOverlay").addEventListener("click", function (ev) {
+        if (ev.target === ev.currentTarget) ev.currentTarget.classList.remove("open");
+      });
+
+      /* ================= init ================= */
+      applyStaticText();
+      ensureReports();
+      renderCalendar();
+      renderBigBtn();
+      renderReports();
+      renderEditor();
+      renderRecurring();
+      renderDict("");
+      if (!state.reportAsked) openPeriodPicker("welcomeOverlay", "welcomePeriods");
+    </script>
+  </body>
+</html>
