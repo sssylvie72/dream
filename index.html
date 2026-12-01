@@ -149,9 +149,12 @@
       .discwrap { position: relative; display: block; width: min(100%, 76px); }
       /* the arc keywords are the TOP layer: they paint above the disc and
          above the disc's selection / today rings, never underneath them.
-         The arcs run at radius 37 around the disc centre (50,55) while the
-         disc itself spans radius 32, so the glyphs sit threaded right on
-         the disc's rim and its selection ring, overlapping both. */
+         The top arc runs at radius 37 around the disc centre (50,55) while
+         the disc itself spans radius 32, so its glyphs sit threaded right
+         on the disc's rim and its selection ring, overlapping both. The
+         bottom word hangs on a wider arc (radius set in renderCalendar):
+         its glyphs stand below the rim with their tops resting on the
+         ring, clear of the disc and of each other. */
       .arcsvg { display: block; width: 100%; height: auto; overflow: visible; position: relative; z-index: 3; }
       /* white halo around each glyph (dark halo in dark mode, where the
          selection ring is light): the stroke is painted behind the fill,
@@ -1442,6 +1445,23 @@
           if (showDisc) {
             var topKw = ck[0], botKw = ck[1];
             var uid = ds.replace(/-/g, "");
+            /* bottom word: on the old radius-37 arc its glyphs stood inside
+               the disc, fanned into each other and pressed onto the date
+               number. Give it a wider arc whose radius grows with the font
+               size, so the glyphs hang below the disc with the tops of the
+               letters resting right on the disc's ring: glyph tops sit at
+               radius ~35 (the ring, just outside the disc's radius 32) and
+               the baseline lands at 35 + the glyphs' full height. The arc
+               keeps the old endpoints' angles, scaled out to the new radius
+               (unit vector from centre (50,55): ±0.8486, +0.5297). */
+            var botD = "";
+            if (botKw) {
+              var bR = 35 + Math.round(0.88 * arcFont(botKw));
+              var bsx = (50 - 0.8486 * bR).toFixed(1);
+              var bex = (50 + 0.8486 * bR).toFixed(1);
+              var bey = (55 + 0.5297 * bR).toFixed(1);
+              botD = "M " + bsx + "," + bey + " A " + bR + "," + bR + " 0 0 0 " + bex + "," + bey;
+            }
             var dstyle = day.color
               ? ' style="background:' + esc(day.color) + ";color:" + textOn(day.color) + ";animation-delay:" + Math.min(d * 12, 320) + 'ms"'
               : ' style="animation-delay:' + Math.min(d * 12, 320) + 'ms"';
@@ -1449,7 +1469,7 @@
               + '<svg class="arcsvg" viewBox="0 0 100 106" aria-hidden="true" focusable="false">'
               + '<defs>'
               + '<path id="arcT' + uid + '" d="M 18.6,35.4 A 37,37 0 0 1 81.4,35.4" fill="none"/>'
-              + '<path id="arcB' + uid + '" d="M 18.6,74.6 A 37,37 0 0 0 81.4,74.6" fill="none"/>'
+              + '<path id="arcB' + uid + '" d="' + botD + '" fill="none"/>'
               + "</defs>"
               + (topKw ? '<text class="arckw' + (DICT_BY_ZH[topKw] ? " dict" : "") + '" font-size="' + arcFont(topKw) + '"><textPath href="#arcT' + uid + '" startOffset="50%" text-anchor="middle">' + esc(kwDisplay(topKw)) + "</textPath></text>" : "")
               + (botKw ? '<text class="arckw' + (DICT_BY_ZH[botKw] ? " dict" : "") + '" font-size="' + arcFont(botKw) + '"><textPath href="#arcB' + uid + '" startOffset="50%" text-anchor="middle">' + esc(kwDisplay(botKw)) + "</textPath></text>" : "")
