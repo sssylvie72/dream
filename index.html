@@ -128,7 +128,7 @@
            smaller disc and keyword lines so the content still fits */
         .cell { min-height: 52px; padding: 3px 2px; }
         .discwrap .disc { font-size: 14px; }
-        .nodream-tag { font-size: 9.5px; padding: 1px 6px; }
+        .ndnum { font-size: 14px; }
       }
       .cell.empty { background: transparent; border-color: transparent; min-height: 0; }
       /* dream day: no square frame — only the coloured circle shows */
@@ -188,12 +188,16 @@
         100% { transform: scale(1); opacity: 1; }
       }
       @media (prefers-reduced-motion: reduce) { .disc { animation: none; } }
-      .nodream-tag {
-        align-self: center; margin: 0;
-        border: 1px dashed var(--line-strong); color: var(--ink-3); border-radius: 999px;
-        font-size: 10.5px; padding: 2px 8px; max-width: 100%;
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      /* no-dream day: no dashed pill — the number stays centred in the
+         square, at the same spot the disc's centre occupies on dream days
+         (50, 55 of the 100×106 wrap), and the tag text curves over it on
+         the same top arc the keywords use */
+      .ndnum {
+        position: absolute; left: 50%; top: 51.9%; transform: translate(-50%, -50%); z-index: 2;
+        font-family: var(--font-clean); font-variant-numeric: tabular-nums;
+        font-size: 15px; font-weight: 600; line-height: 1; color: var(--ink-2);
       }
+      .cell.today .ndnum { color: var(--ink); }
       .cal-note { font-size: 12.5px; color: var(--ink-3); margin: 10px 2px 0; }
 
       /* ---------- editor ---------- */
@@ -554,7 +558,7 @@
           weekdays: ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"],
           monthFmt: function (y, m) { return y + " 年 " + (m + 1) + " 月"; },
           dateFmt: function (y, m, d, wd) { return y + " 年 " + (m + 1) + " 月 " + d + " 日 · " + wd; },
-          calNote: "点任意一天记录或回看。记了梦的日子只显示一个彩色圆点、没有方形外框：颜色就是你给这个梦选的颜色，数字在圆点正中，选中的关键词（最多两个）沿着圆点的弧线弯曲着围在数字上方和下方。没记的日子是白色方格，数字也在方格正中；无梦之夜可以打上你自己的标签，和彩色的梦区分开。",
+          calNote: "点任意一天记录或回看。记了梦的日子只显示一个彩色圆点、没有方形外框：颜色就是你给这个梦选的颜色，数字在圆点正中，选中的关键词（最多两个）沿着圆点的弧线弯曲着围在数字上方和下方。没记的日子是白色方格，数字也在方格正中；标了没做梦的日子，标签文字会像关键词一样弯曲着环绕在数字上方，和彩色的梦区分开。",
           saved: "已自动保存", savedAt: "已保存 · ",
           dayColor: "这个梦的颜色",
           dayColorNote: "选好的颜色会显示在日历上：那一天的圆点就是这个颜色。",
@@ -569,9 +573,9 @@
           customNamePh: "颜色名字（可不填）",
           customDefault: "自定义",
           noDreamQ: "昨晚没做梦？",
-          noDreamMark: "标记为无梦之夜",
+          noDreamMark: "标记为没做梦",
           noDreamPh: "标签文字（可不填），如：睡得很沉",
-          noDreamDefault: "无梦",
+          noDreamDefault: "没做梦",
           kwHint: "和下面「以前用过的关键词」不同，这里的词是你给这个场景记下的。带圆点的词会展示在日历上（每一天最多两个，分别在日期数字的上方和下方）。单击金色词：展开 / 收起它的释义；双击任意关键词：设为 / 取消在日历上展示。",
           kwGuideDiffStrong: "本场景的词",
           kwGuideDiff: "是你给这个场景记下的，和下面「以前用过的关键词」不一样。",
@@ -656,7 +660,7 @@
           weekdays: ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"],
           monthFmt: function (y, m) { return y + " 年 " + (m + 1) + " 月"; },
           dateFmt: function (y, m, d, wd) { return y + " 年 " + (m + 1) + " 月 " + d + " 日 · " + wd; },
-          calNote: "點任意一天記錄或回看。記了夢的日子只顯示一個彩色圓點、沒有方形外框：顏色就是你給這個夢選的顏色，數字在圓點正中，選中的關鍵詞（最多兩個）沿著圓點的弧線彎曲著圍在數字上方和下方。沒記的日子是白色方格，數字也在方格正中；無夢之夜可以打上你自己的標籤，和彩色的夢區分開。",
+          calNote: "點任意一天記錄或回看。記了夢的日子只顯示一個彩色圓點、沒有方形外框：顏色就是你給這個夢選的顏色，數字在圓點正中，選中的關鍵詞（最多兩個）沿著圓點的弧線彎曲著圍在數字上方和下方。沒記的日子是白色方格，數字也在方格正中；標了沒做夢的日子，標籤文字會像關鍵詞一樣彎曲著環繞在數字上方，和彩色的夢區分開。",
           saved: "已自動保存", savedAt: "已保存 · ",
           dayColor: "這個夢的顏色",
           dayColorNote: "選好的顏色會顯示在日曆上：那一天的圓點就是這個顏色。",
@@ -671,9 +675,9 @@
           customNamePh: "顏色名字（可不填）",
           customDefault: "自定義",
           noDreamQ: "昨晚沒做夢？",
-          noDreamMark: "標記為無夢之夜",
+          noDreamMark: "標記為沒做夢",
           noDreamPh: "標籤文字（可不填），如：睡得很沉",
-          noDreamDefault: "無夢",
+          noDreamDefault: "沒做夢",
           kwHint: "和下面「以前用過的關鍵詞」不同，這裡的詞是你給這個場景記下的。帶圓點的詞會展示在日曆上（每一天最多兩個，分別在日期數字的上方和下方）。單擊金色詞：展開 / 收起它的釋義；雙擊任意關鍵詞：設為 / 取消在日曆上展示。",
           kwGuideDiffStrong: "本場景的詞",
           kwGuideDiff: "是你給這個場景記下的，和下面「以前用過的關鍵詞」不一樣。",
@@ -758,7 +762,7 @@
           weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
           monthFmt: function (y, m) { return ["January","February","March","April","May","June","July","August","September","October","November","December"][m] + " " + y; },
           dateFmt: function (y, m, d, wd) { return wd + ", " + ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m] + " " + d + ", " + y; },
-          calNote: "Tap any day to record or revisit. A day with a dream shows just a colored dot, with no square frame: the color is the one you picked for that dream, the date sits in the middle of the dot, and your chosen keywords (up to two) curve around the dot, above and below the number. Days without a dream are white squares with the date in the centre; a dreamless night can carry your own tag to set it apart.",
+          calNote: "Tap any day to record or revisit. A day with a dream shows just a colored dot, with no square frame: the color is the one you picked for that dream, the date sits in the middle of the dot, and your chosen keywords (up to two) curve around the dot, above and below the number. Days without a dream are white squares with the date in the centre; on a day marked as no-dream, its tag curves over the number just like a keyword, setting it apart from the colored dreams.",
           saved: "Saved automatically", savedAt: "Saved · ",
           dayColor: "Color of this dream",
           dayColorNote: "The color you pick is shown on the calendar: that day's dot takes this color.",
@@ -773,7 +777,7 @@
           customNamePh: "Name for this color (optional)",
           customDefault: "Custom",
           noDreamQ: "Didn't dream last night?",
-          noDreamMark: "Mark as a dreamless night",
+          noDreamMark: "Mark as no dream",
           noDreamPh: "Tag text (optional), e.g. Slept deeply",
           noDreamDefault: "No dream",
           kwHint: "Unlike the reused keywords below, these are the words you recorded for this scene. Words with a dot are shown on the calendar (up to two per day, above and below the date number). Single-tap a gold word to open / close its interpretation; double-tap any keyword to show / hide it on the calendar.",
@@ -1276,6 +1280,8 @@
           delete day.colorId;
           if (typeof day.noDream !== "boolean") day.noDream = false;
           if (typeof day.noDreamLabel !== "string") day.noDreamLabel = "";
+          /* the old default tag wording is retired: show the new default */
+          if (day.noDreamLabel === "无梦之夜" || day.noDreamLabel === "無夢之夜") day.noDreamLabel = "";
           if (!Array.isArray(day.calKws)) {
             var all = [];
             day.scenes.forEach(function (s) { s.keywords.forEach(function (k) { if (all.indexOf(k) < 0) all.push(k); }); });
@@ -1420,6 +1426,19 @@
         return Math.max(14, Math.round(f * 2) / 2);
       }
 
+      /* font size for the no-dream tag on the same top arc: like arcFont,
+         but allowed to shrink further so a longer custom tag still fits
+         the arc instead of running off its ends */
+      function ndFont(lbl) {
+        var w = 0;
+        for (var i = 0; i < lbl.length; i++) {
+          var c = lbl.charCodeAt(i);
+          w += c > 0x2e7f ? 1 : (lbl[i] === " " ? 0.35 : 0.58);
+        }
+        if (!w) return 22;
+        return Math.max(9, Math.min(22, Math.round(72 / w * 2) / 2));
+      }
+
       /* ================= calendar ================= */
       function renderCalendar() {
         document.getElementById("ymLabel").textContent = T.monthFmt(viewY, viewM);
@@ -1440,8 +1459,16 @@
             return day.scenes.some(function (s) { return s.keywords.indexOf(k) >= 0; });
           }) : [];
           var kwLabel = ck.map(function (k) { return kwDisplay(k); }).join(" ");
+          /* no-dream day: tag text (default 没做梦; the old 无梦之夜 wording
+             is retired and falls back to the new default) */
+          var ndLbl = "";
+          if (!showDisc && day && day.noDream) {
+            ndLbl = day.noDreamLabel && day.noDreamLabel.trim() ? day.noDreamLabel.trim() : T.noDreamDefault;
+            if (ndLbl === "无梦之夜" || ndLbl === "無夢之夜") ndLbl = T.noDreamDefault;
+          }
+          var ariaTxt = kwLabel || ndLbl;
           html += '<button type="button" class="' + cls + '" data-date="' + ds + '"' +
-            (kwLabel ? ' aria-label="' + esc(ds + " " + kwLabel) + '"' : "") + ">";
+            (ariaTxt ? ' aria-label="' + esc(ds + " " + ariaTxt) + '"' : "") + ">";
           if (showDisc) {
             var topKw = ck[0], botKw = ck[1];
             var uid = ds.replace(/-/g, "");
@@ -1481,12 +1508,20 @@
               + "</svg>"
               + '<span class="disc' + (day.color ? " filled" : "") + '"' + dstyle + ">" + d + "</span>"
               + "</span>";
+          } else if (ndLbl) {
+            /* same wrap and top arc as a dream day, minus the disc: the tag
+               text curves over the number, and the number itself sits at
+               the disc-centre spot, so it never shifts */
+            var nuid = ds.replace(/-/g, "");
+            html += '<span class="discwrap">'
+              + '<svg class="arcsvg" viewBox="0 0 100 106" aria-hidden="true" focusable="false">'
+              + '<defs><path id="arcN' + nuid + '" d="M 18.6,35.4 A 37,37 0 0 1 81.4,35.4" fill="none"/></defs>'
+              + '<text class="arckw" font-size="' + ndFont(ndLbl) + '"><textPath href="#arcN' + nuid + '" startOffset="50%" text-anchor="middle">' + esc(ndLbl) + "</textPath></text>"
+              + "</svg>"
+              + '<span class="ndnum">' + d + "</span>"
+              + "</span>";
           } else {
             html += '<span class="dnum">' + d + "</span>";
-            if (day && day.noDream) {
-              var lbl = day.noDreamLabel && day.noDreamLabel.trim() ? day.noDreamLabel.trim() : T.noDreamDefault;
-              html += '<span class="nodream-tag">' + esc(lbl) + "</span>";
-            }
           }
           html += "</button>";
         }
